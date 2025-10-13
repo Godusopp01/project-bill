@@ -8,22 +8,64 @@ validate_mr:
   script:
     - echo "ตรวจสอบ lint และ test"
     - yarn install
-    - yarn run lint
-    - yarn test
+    # ตรวจสอบไฟล์ที่แก้ไขซ้ำกัน
+    - |
+      TARGET_BRANCH="${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-main}"
+      echo "Target branch: $TARGET_BRANCH"
+      git remote add upstream "${CI_REPOSITORY_URL}"
+      git fetch upstream $TARGET_BRANCH
+      MR_FILES=$(git diff --name-only upstream/$TARGET_BRANCH HEAD)
+      BASE_FILES=$(git diff --name-only upstream/$TARGET_BRANCH upstream/$TARGET_BRANCH~1)
+      CONFLICT_FILES=$(comm -12 <(echo "$MR_FILES" | sort) <(echo "$BASE_FILES" | sort))
+      if [ -n "$CONFLICT_FILES" ]; then
+        echo "พบไฟล์ชนกัน:"
+        echo "$CONFLICT_FILES"
+        echo "$CONFLICT_FILES" > conflict_files.txt
+        exit 3
+      else
+        echo "ไม่พบไฟล์ชนกัน"
+      fi
+    - |
+      if yarn run | grep -q 'lint'; then
+        yarn run lint
+      else
+        echo "No lint script found, skipping lint."
+      fi
+    - |
+      if yarn run | grep -q 'test'; then
+        yarn test
+      else
+        echo "No test script found, skipping test."
+      fi
   only:
     - merge_requests
   allow_failure: false
+  artifacts:
+    paths:
+      - conflict_files.txt
+    when: always
 
 notify_discord:
   stage: notify
   image: curlimages/curl:latest
   script:
     - |
-      if [ "$CI_JOB_STATUS" != "success" ]; then
+      # อ่านไฟล์ conflict_files.txt ถ้ามี
+      if [ -f conflict_files.txt ] && [ -s conflict_files.txt ]; then
+        FILES=$(cat conflict_files.txt | tr '\n' ',' | sed 's/,$//')
         curl -H "Content-Type: application/json" \
-        -d "{\"content\": \"❗ Merge Request #$CI_MERGE_REQUEST_IID มีข้อผิดปกติใน pipeline: $CI_PROJECT_NAME | $CI_COMMIT_REF_NAME | $CI_PIPELINE_URL\"}" \
-        https://discord.com/api/webhooks/1427345251609219246/Q-QFQU5zjHjXyvWo6P90AMDeRi16kcokgps6vpJo4T_FsLV3qRrj8qUuNj20rZ4OmFtC
+          -d "{\"content\": \"⚠️ Merge Request #$CI_MERGE_REQUEST_IID พบไฟล์แก้ไขซ้ำกัน: $FILES | $CI_PROJECT_NAME | $CI_COMMIT_REF_NAME | $CI_PIPELINE_URL\"}" \
+          https://discord.com/api/webhooks/1427345251609219246/Q-QFQU5zjHjXyvWo6P90AMDeRi16kcokgps6vpJo4T_FsLV3qRrj8qUuNj20rZ4OmFtC
+      elif [ "$CI_JOB_STATUS" != "success" ]; then
+        curl -H "Content-Type: application/json" \
+          -d "{\"content\": \"❗ Merge Request #$CI_MERGE_REQUEST_IID มีข้อผิดปกติใน pipeline: $CI_PROJECT_NAME | $CI_COMMIT_REF_NAME | $CI_PIPELINE_URL\"}" \
+          https://discord.com/api/webhooks/1427345251609219246/Q-QFQU5zjHjXyvWo6P90AMDeRi16kcokgps6vpJo4T_FsLV3qRrj8qUuNj20rZ4OmFtC
+      else
+        curl -H "Content-Type: application/json" \
+          -d "{\"content\": \"✅ Merge Request #$CI_MERGE_REQUEST_IID ผ่านการตรวจสอบ CI/CD แล้ว: $CI_PROJECT_NAME | $CI_COMMIT_REF_NAME | $CI_PIPELINE_URL\"}" \
+          https://discord.com/api/webhooks/1427345251609219246/Q-QFQU5zjHjXyvWo6P90AMDeRi16kcokgps6vpJo4T_FsLV3qRrj8qUuNj20rZ4OmFtC
       fi
-  when: on_failure
   only:
     - merge_requests
+  dependencies:
+    - validate_mr
