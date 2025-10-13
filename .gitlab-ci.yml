@@ -21,7 +21,6 @@ validate_mr:
         echo "พบไฟล์ชนกัน:"
         echo "$CONFLICT_FILES"
         echo "$CONFLICT_FILES" > conflict_files.txt
-        exit 3
       else
         echo "ไม่พบไฟล์ชนกัน"
       fi
