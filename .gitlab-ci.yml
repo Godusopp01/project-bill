@@ -10,29 +10,43 @@ validate_mr:
   image: node:20
   before_script:
     - echo "ตรวจสอบ lint และ test"
+    - apt-get update && apt-get install -y jq git
     - yarn install
   script:
-    # ตรวจสอบไฟล์ที่แก้ไขซ้ำกัน
+    # ตรวจสอบไฟล์ที่เปลี่ยนแปลงใน MR
     - |
       TARGET_BRANCH="${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-main}"
       echo "Target branch: $TARGET_BRANCH"
       
+      # สร้างไฟล์เปล่าก่อน เพื่อให้ artifact upload สำเร็จ
+      touch changed_files.txt
+      
       # ตรวจสอบไฟล์ที่เปลี่ยนแปลงใน MR
       if [ -n "$CI_MERGE_REQUEST_IID" ]; then
-        MR_FILES=$(git diff --name-only origin/$TARGET_BRANCH...HEAD)
+        # Fetch target branch
+        git fetch origin $TARGET_BRANCH
+        
+        # Get changed files - ใช้ merge base แทน
+        if git show-branch origin/$TARGET_BRANCH HEAD >/dev/null 2>&1; then
+          MR_FILES=$(git diff --name-only $(git merge-base origin/$TARGET_BRANCH HEAD)..HEAD)
+        else
+          # Fallback: ใช้ CI variables
+          MR_FILES=$(git diff --name-only $CI_MERGE_REQUEST_DIFF_BASE_SHA..HEAD 2>/dev/null || echo "")
+        fi
+        
         echo "Files changed in MR: $MR_FILES"
         
         if [ -n "$MR_FILES" ]; then
           echo "$MR_FILES" > changed_files.txt
           echo "พบไฟล์ที่เปลี่ยนแปลง: $(echo "$MR_FILES" | wc -l) ไฟล์"
         else
-          echo "ไม่พบไฟล์ที่เปลี่ยนแปลง"
+          echo "ไม่พบไฟล์ที่เปลี่ยนแปลง" > changed_files.txt
         fi
       fi
     
     # ตรวจสอบ lint
     - |
-      if yarn run --json | jq -e '.data.items | map(select(.name == "lint")) | length > 0' > /dev/null 2>&1; then
+      if yarn run --json 2>/dev/null | jq -e '.data.items | map(select(.name == "lint")) | length > 0' > /dev/null 2>&1; then
         echo "Running lint..."
         yarn run lint
       else
@@ -41,7 +55,7 @@ validate_mr:
     
     # ตรวจสอบ test
     - |
-      if yarn run --json | jq -e '.data.items | map(select(.name == "test")) | length > 0' > /dev/null 2>&1; then
+      if yarn run --json 2>/dev/null | jq -e '.data.items | map(select(.name == "test")) | length > 0' > /dev/null 2>&1; then
         echo "Running tests..."
         yarn test
       else
@@ -63,27 +77,33 @@ notify_discord:
   script:
     - |
       # ตรวจสอบสถานะของ job ก่อนหน้า
+      JOB_STATUS=$(if [ -f changed_files.txt ]; then echo "success"; else echo "failed"; fi)
+      
       if [ -f changed_files.txt ] && [ -s changed_files.txt ]; then
-        FILES=$(cat changed_files.txt | tr '\n' ', ' | sed 's/, $//')
-        MESSAGE="📝 Merge Request #$CI_MERGE_REQUEST_IID มีการเปลี่ยนแปลงไฟล์: $FILES"
+        FILES=$(cat changed_files.txt | head -10 | tr '\n' ', ' | sed 's/, $//')
+        if [ $(cat changed_files.txt | wc -l) -gt 10 ]; then
+          FILES="$FILES และอีก $(expr $(cat changed_files.txt | wc -l) - 10) ไฟล์"
+        fi
+        MESSAGE="📝 MR #$CI_MERGE_REQUEST_IID มีการเปลี่ยนแปลง: $FILES"
       else
-        MESSAGE="📝 Merge Request #$CI_MERGE_REQUEST_IID ไม่มีการเปลี่ยนแปลงไฟล์"
+        MESSAGE="📝 MR #$CI_MERGE_REQUEST_IID ไม่มีการเปลี่ยนแปลงไฟล์"
       fi
       
-      # ตรวจสอบสถานะ pipeline
-      if [ "${validate_mr_job_status:-success}" = "success" ]; then
+      # ตรวจสอบสถานะ pipeline จาก CI variables
+      if [ "$CI_JOB_STATUS" = "success" ] || [ -z "$CI_JOB_STATUS" ]; then
         STATUS_ICON="✅"
-        STATUS_TEXT="ผ่านการตรวจสอบ CI/CD แล้ว"
+        STATUS_TEXT="ผ่านการตรวจสอบ CI/CD"
       else
         STATUS_ICON="❌"
         STATUS_TEXT="มีข้อผิดปกติใน pipeline"
       fi
       
-      FULL_MESSAGE="$STATUS_ICON Merge Request #$CI_MERGE_REQUEST_IID $STATUS_TEXT | $CI_PROJECT_NAME | $CI_COMMIT_REF_NAME | $CI_PIPELINE_URL"
+      FULL_MESSAGE="$STATUS_ICON $MESSAGE | $CI_PROJECT_NAME | Branch: $CI_COMMIT_REF_NAME | $CI_PIPELINE_URL"
       
+      # ส่งข้อความไป Discord
       curl -H "Content-Type: application/json" \
         -d "{\"content\": \"$FULL_MESSAGE\"}" \
-        "$DISCORD_WEBHOOK_URL"
+        "$DISCORD_WEBHOOK_URL" || echo "Failed to send Discord notification"
   
   rules:
     - if: $CI_PIPELINE_SOURCE == "merge_request_event"
