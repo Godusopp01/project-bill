@@ -7,9 +7,9 @@ validate_mr:
   image: node:20
   script:
     - echo "ตรวจสอบ lint และ test"
-    - npm install
-    - npm run lint
-    - npm test
+    - yarn install
+    - yarn run lint
+    - yarn test
   only:
     - merge_requests
   allow_failure: false
