@@ -1,0 +1,29 @@
+stages:
+  - validate
+  - notify
+
+validate_mr:
+  stage: validate
+  image: node:20
+  script:
+    - echo "ตรวจสอบ lint และ test"
+    - npm install
+    - npm run lint
+    - npm test
+  only:
+    - merge_requests
+  allow_failure: false
+
+notify_discord:
+  stage: notify
+  image: curlimages/curl:latest
+  script:
+    - |
+      if [ "$CI_JOB_STATUS" != "success" ]; then
+        curl -H "Content-Type: application/json" \
+        -d "{\"content\": \"❗ Merge Request #$CI_MERGE_REQUEST_IID มีข้อผิดปกติใน pipeline: $CI_PROJECT_NAME | $CI_COMMIT_REF_NAME | $CI_PIPELINE_URL\"}" \
+        https://discord.com/api/webhooks/1427345251609219246/Q-QFQU5zjHjXyvWo6P90AMDeRi16kcokgps6vpJo4T_FsLV3qRrj8qUuNj20rZ4OmFtC
+      fi
+  when: on_failure
+  only:
+    - merge_requests
