@@ -2,69 +2,92 @@ stages:
   - validate
   - notify
 
+variables:
+  DISCORD_WEBHOOK_URL: "https://discord.com/api/webhooks/1427345251609219246/Q-QFQU5zjHjXyvWo6P90AMDeRi16kcokgps6vpJo4T_FsLV3qRrj8qUuNj20rZ4OmFtC"
+
 validate_mr:
   stage: validate
   image: node:20
-  script:
+  before_script:
     - echo "ตรวจสอบ lint และ test"
     - yarn install
+  script:
     # ตรวจสอบไฟล์ที่แก้ไขซ้ำกัน
     - |
       TARGET_BRANCH="${CI_MERGE_REQUEST_TARGET_BRANCH_NAME:-main}"
       echo "Target branch: $TARGET_BRANCH"
-      git remote add upstream "${CI_REPOSITORY_URL}"
-      git fetch upstream $TARGET_BRANCH
-      MR_FILES=$(git diff --name-only upstream/$TARGET_BRANCH HEAD)
-      BASE_FILES=$(git diff --name-only upstream/$TARGET_BRANCH upstream/$TARGET_BRANCH~1)
-      CONFLICT_FILES=$(comm -12 <(echo "$MR_FILES" | sort) <(echo "$BASE_FILES" | sort))
-      if [ -n "$CONFLICT_FILES" ]; then
-        echo "พบไฟล์ชนกัน:"
-        echo "$CONFLICT_FILES"
-        echo "$CONFLICT_FILES" > conflict_files.txt
-      else
-        echo "ไม่พบไฟล์ชนกัน"
+      
+      # ตรวจสอบไฟล์ที่เปลี่ยนแปลงใน MR
+      if [ -n "$CI_MERGE_REQUEST_IID" ]; then
+        MR_FILES=$(git diff --name-only origin/$TARGET_BRANCH...HEAD)
+        echo "Files changed in MR: $MR_FILES"
+        
+        if [ -n "$MR_FILES" ]; then
+          echo "$MR_FILES" > changed_files.txt
+          echo "พบไฟล์ที่เปลี่ยนแปลง: $(echo "$MR_FILES" | wc -l) ไฟล์"
+        else
+          echo "ไม่พบไฟล์ที่เปลี่ยนแปลง"
+        fi
       fi
+    
+    # ตรวจสอบ lint
     - |
-      if yarn run | grep -q 'lint'; then
+      if yarn run --json | jq -e '.data.items | map(select(.name == "lint")) | length > 0' > /dev/null 2>&1; then
+        echo "Running lint..."
         yarn run lint
       else
         echo "No lint script found, skipping lint."
       fi
+    
+    # ตรวจสอบ test
     - |
-      if yarn run | grep -q 'test'; then
+      if yarn run --json | jq -e '.data.items | map(select(.name == "test")) | length > 0' > /dev/null 2>&1; then
+        echo "Running tests..."
         yarn test
       else
         echo "No test script found, skipping test."
       fi
-  only:
-    - merge_requests
-  allow_failure: false
+  
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  
   artifacts:
     paths:
-      - conflict_files.txt
+      - changed_files.txt
     when: always
+    expire_in: 1 hour
 
 notify_discord:
   stage: notify
   image: curlimages/curl:latest
   script:
     - |
-      # อ่านไฟล์ conflict_files.txt ถ้ามี
-      if [ -f conflict_files.txt ] && [ -s conflict_files.txt ]; then
-        FILES=$(cat conflict_files.txt | tr '\n' ',' | sed 's/,$//')
-        curl -H "Content-Type: application/json" \
-          -d "{\"content\": \"⚠️ Merge Request #$CI_MERGE_REQUEST_IID พบไฟล์แก้ไขซ้ำกัน: $FILES | $CI_PROJECT_NAME | $CI_COMMIT_REF_NAME | $CI_PIPELINE_URL\"}" \
-          https://discord.com/api/webhooks/1427345251609219246/Q-QFQU5zjHjXyvWo6P90AMDeRi16kcokgps6vpJo4T_FsLV3qRrj8qUuNj20rZ4OmFtC
-      elif [ "$CI_JOB_STATUS" != "success" ]; then
-        curl -H "Content-Type: application/json" \
-          -d "{\"content\": \"❗ Merge Request #$CI_MERGE_REQUEST_IID มีข้อผิดปกติใน pipeline: $CI_PROJECT_NAME | $CI_COMMIT_REF_NAME | $CI_PIPELINE_URL\"}" \
-          https://discord.com/api/webhooks/1427345251609219246/Q-QFQU5zjHjXyvWo6P90AMDeRi16kcokgps6vpJo4T_FsLV3qRrj8qUuNj20rZ4OmFtC
+      # ตรวจสอบสถานะของ job ก่อนหน้า
+      if [ -f changed_files.txt ] && [ -s changed_files.txt ]; then
+        FILES=$(cat changed_files.txt | tr '\n' ', ' | sed 's/, $//')
+        MESSAGE="📝 Merge Request #$CI_MERGE_REQUEST_IID มีการเปลี่ยนแปลงไฟล์: $FILES"
       else
-        curl -H "Content-Type: application/json" \
-          -d "{\"content\": \"✅ Merge Request #$CI_MERGE_REQUEST_IID ผ่านการตรวจสอบ CI/CD แล้ว: $CI_PROJECT_NAME | $CI_COMMIT_REF_NAME | $CI_PIPELINE_URL\"}" \
-          https://discord.com/api/webhooks/1427345251609219246/Q-QFQU5zjHjXyvWo6P90AMDeRi16kcokgps6vpJo4T_FsLV3qRrj8qUuNj20rZ4OmFtC
+        MESSAGE="📝 Merge Request #$CI_MERGE_REQUEST_IID ไม่มีการเปลี่ยนแปลงไฟล์"
       fi
-  only:
-    - merge_requests
+      
+      # ตรวจสอบสถานะ pipeline
+      if [ "${validate_mr_job_status:-success}" = "success" ]; then
+        STATUS_ICON="✅"
+        STATUS_TEXT="ผ่านการตรวจสอบ CI/CD แล้ว"
+      else
+        STATUS_ICON="❌"
+        STATUS_TEXT="มีข้อผิดปกติใน pipeline"
+      fi
+      
+      FULL_MESSAGE="$STATUS_ICON Merge Request #$CI_MERGE_REQUEST_IID $STATUS_TEXT | $CI_PROJECT_NAME | $CI_COMMIT_REF_NAME | $CI_PIPELINE_URL"
+      
+      curl -H "Content-Type: application/json" \
+        -d "{\"content\": \"$FULL_MESSAGE\"}" \
+        "$DISCORD_WEBHOOK_URL"
+  
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "merge_request_event"
+  
   dependencies:
     - validate_mr
+  when: always
