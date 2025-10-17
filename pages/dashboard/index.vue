@@ -1,7 +1,6 @@
 <template>
-  <div class="flex min-h-screen bg-[#F5E9D9]">
-    <SideBox />
-    <div class="flex-1 p-4 sm:ml-0 md:ml-72 mt-4">
+  <div class="p-4">
+    <div > 
       <div class="flex justify-between items-center">
         <SearchInput />
         <div class="flex items-center gap-16 p-2">
@@ -182,7 +181,7 @@
     </div>
   </div>
 </template>
-
+ 
 <script setup lang="ts">
 import SideBox from "~/components/common/SideBox.vue";
 import SearchInput from "~/components/ui/SearchInput.vue";

@@ -1,6 +1,6 @@
 <script setup lang="ts">
 const route = useRoute();
-
+const isOpen = ref(false)
 const menuItems = [
   {
     label: "Dashboard",
@@ -26,8 +26,34 @@ const isActive = (path:string): boolean =>{
 </script>
 
 <template>
+    <button
+    class="md:hidden fixed top-4 left-4 z-[60] bg-[#F5E9D9] p-2 rounded-lg shadow"
+    @click="isOpen = !isOpen"
+    :class="[
+      isOpen ?  `hidden transition-transform duration-300 -translate-x-full md:translate-x-0` :'  translate-x-0 transition-transform duration-300'
+    ]"
+  >
+    <svg
+      xmlns="http://www.w3.org/2000/svg"
+      fill="none"
+      viewBox="0 0 24 24"
+      stroke-width="2"
+      stroke="currentColor"
+      class="w-6 h-6"
+    >
+      <path
+        stroke-linecap="round"
+        stroke-linejoin="round"
+        d="M4 6h16M4 12h16M4 18h16"
+      />
+    </svg>
+  </button>
+
   <aside
-    class="fixed left-0 top-0 h-screen w-64 bg-[#F5E9D9] shadow-xl shadow-black/75 px-2 py-4 flex flex-col rounded-2xl  md:shadow-xl z-50  "
+    class="fixed top-0 left-0 h-screen w-64 bg-[#F5E9D9] shadow-xl shadow-black/75 px-2 py-4 flex flex-col rounded-r-2xl transition-transform duration-300 z-50
+    md:translate-x-0
+    "
+    :class="isOpen ? 'translate-x-0' : '-translate-x-full md:translate-x-0'"
   >
     <h1 class="font-bold text-2xl flex justify-center mt-3">PROJECT BILLS</h1>
 
@@ -41,13 +67,18 @@ const isActive = (path:string): boolean =>{
           'bg-[rgba(81,155,221,0.76)] text-white rounded-md':
             isActive(item.path),
         }"
+         @click="isOpen = false"
       >
         <span v-html="item.icon || `<svg class='w-6 h-6' fill='none' xmlns='http://www.w3.org/2000/svg'></svg>`"></span>
         <span class="text-right">{{ item.label }}</span>
       </NuxtLink>
     </nav>
   </aside>
-  
+    <div
+    v-if="isOpen"
+    class="fixed inset-0 bg-black/40 z-40 md:hidden"
+    @click="isOpen = false"
+  ></div>
 </template>
 
 
