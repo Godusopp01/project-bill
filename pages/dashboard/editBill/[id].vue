@@ -1,7 +1,7 @@
 <template>
-    <div class="flex min-h-screen bg-[#F5E9D9]">
-    <SideBox />
-    <div class="flex-1 p-2 sm:ml-0 md:ml-64 mt-4">
+    <div class="bg-[rgb(245,233,217)]">
+    
+    <div class="flex-1">
         <Buttonback    @click="goToDashboard" />
 
         <FormEditBill 

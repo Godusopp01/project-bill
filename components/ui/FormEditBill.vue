@@ -31,12 +31,7 @@
 
           <div class="flex flex-col">
             <label for="Date" class="mb-1 mt-4 text-lg"> Date </label>
-            <input
-              id="Date"
-              type="date"
-              class="border p-2 rounded border-[#00000059]"
-              placeholder="Enter Date"
-            />
+            <DatePicker v-model="selectedDate" :enable-time="true" />
           </div>
         </div>
         <div class="flex-1">
@@ -156,7 +151,7 @@
 
 <script setup lang="ts">
 import ActionButton from './ActionButton.vue';
-
+import DatePicker from '../common/DatePicker.vue';
 interface PaymentOption {
   id: number;
   label: string;
@@ -169,7 +164,7 @@ const availableOptions: PaymentOption[] = [
   { id: 3, label: "Master Card", iconUrl: "/MasterCard.png" },
 
 ];
-
+const selectedDate = ref(null)
 const iconUrl = ref("/imgPayment.png");
 
 const isOpen = ref(false);
