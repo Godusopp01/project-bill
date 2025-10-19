@@ -8,14 +8,21 @@
     <div class="flex flex-col mb-4 p-2">
       <label for="Title" class="mb-1 text-lg"> Title </label>
       <input
+        maxlength="30"
+        v-model="Title"
         id="Title"
         type="text"
         class="border p-2 rounded border-[#00000059]"
         placeholder="Placeholder ItemName "
       />
-      <p class="text-xs text-[#64748B] text-end mt-1">0/30</p>
+      <p class="text-xs text-[#64748B] text-end mt-1">
+        <span :class="{ 'text-red-500': isOverLimit }">
+          {{ charCount }} / {{ maxChars }}
+        </span>
+      </p>
+      <div class="flex justify-between text-sm mt-1"></div>
 
-      <label class="mt-4 text-lg">Details</label>
+      <label class="mt-2 text-lg mb-1">Details</label>
       <hr class="border-[#0000003B]" />
       <div class="mt-4 flex w-full gap-6">
         <div class="w-1/3">
@@ -117,58 +124,61 @@
           placeholder="Enter Details"
         ></textarea>
       </div>
-
     </div>
     <div class="flex justify-between px-4 pt-2">
-        <div>
-        <ActionButton label="Delete" variant="delete" @click="$emit('delete')"/>
-        </div>
-       <div class="flex gap-4">
-        <ActionButton label="Cancel" variant="cancel" @click="$emit('cancel')"/>
-        <ActionButton label="Edit" variant="edit"  @click="$emit('edit')">
-            <template #icon>
-                
-                <svg
-                xmlns="http://www.w3.org/2000/svg"
-                class="w-5 h-5"
-                viewBox="0 0 24 24"
-                fill="none"
-                stroke="currentColor"
-                stroke-width="2"
-                stroke-linecap="round"
-                stroke-linejoin="round"
-                >
-                <path d="M4 12.6111L8.92308 17.5L20 6.5" />
-                </svg>
-            </template>
+      <div>
+        <ActionButton
+          label="Delete"
+          variant="delete"
+          @click="$emit('delete')"
+        />
+      </div>
+      <div class="flex gap-4">
+        <ActionButton
+          label="Cancel"
+          variant="cancel"
+          @click="$emit('cancel')"
+        />
+        <ActionButton label="Edit" variant="edit" @click="$emit('edit')">
+          <template #icon>
+            <svg
+              xmlns="http://www.w3.org/2000/svg"
+              class="w-5 h-5"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+            >
+              <path d="M4 12.6111L8.92308 17.5L20 6.5" />
+            </svg>
+          </template>
         </ActionButton>
-        
-       </div>
-        
+      </div>
     </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import ActionButton from './ActionButton.vue';
-import DatePicker from '../common/DatePicker.vue';
+import ActionButton from "./ActionButton.vue";
+import DatePicker from "../common/DatePicker.vue";
 interface PaymentOption {
   id: number;
   label: string;
   iconUrl: string;
 }
-defineEmits(['edit', 'cancel', 'delete'])
+defineEmits(["edit", "cancel", "delete"]);
 const availableOptions: PaymentOption[] = [
   { id: 1, label: "QR Payment", iconUrl: "/imgPayment.png" },
   { id: 2, label: "Master Card", iconUrl: "/MasterCard.png" },
   { id: 3, label: "Master Card", iconUrl: "/MasterCard.png" },
-
 ];
-const selectedDate = ref(null)
+const selectedDate = ref(null);
 const iconUrl = ref("/imgPayment.png");
 
 const isOpen = ref(false);
-
+const Title = ref("");
 const toggleDropdown = () => {
   isOpen.value = !isOpen.value;
 };
@@ -177,6 +187,10 @@ const selectOption = (option: PaymentOption) => {
   selectedOption.value = option;
   isOpen.value = false;
 };
+const charCount = computed(() => Title.value.length);
+
+const maxChars = 30;
+const isOverLimit = computed(() => charCount.value > maxChars);
 </script>
 
 <style scoped></style>

@@ -1,5 +1,13 @@
 <template>
   <div class="p-4">
+        <ConfirmModal
+      v-if="showLogout"
+      title="Are you sure to logout?"
+      confirm-text="Yes"
+      cancel-text="No"
+      @confirm="handleConfirm"
+      @cancel="showLogout = false"
+    />
     <div > 
       <div class="flex justify-between items-center">
         <SearchInput />
@@ -9,6 +17,7 @@
             <h1 class="font-medium">USER</h1>
           </div>
           <button
+            @click="Logout"
             class="bg-[#E64B4B] text-sm text-white rounded-md px-1 py-0.5"
           >
             LOG OUT
@@ -190,6 +199,7 @@ import SummaryCard from "~/components/ui/SummaryCard.vue";
 import ActionButton from "~/components/ui/ActionButton.vue";
 import { Doughnut } from 'vue-chartjs'
 import { Chart as ChartJS, Title, Tooltip, Legend, ArcElement, CategoryScale } from 'chart.js'
+import ConfirmModal from "~/components/Modal/ConfirmModal.vue";
 defineEmits(['add'])
 
 type TabType = "All BILL" | "Paid" | "Pending" | "Late";
@@ -197,7 +207,7 @@ type TabType = "All BILL" | "Paid" | "Pending" | "Late";
 ChartJS.register(Title, Tooltip, Legend, ArcElement, CategoryScale)
 const activeTab = ref("All BILL");
 const tabs: TabType[] = ["All BILL", "Paid", "Pending", "Late"];
-
+const showLogout =ref(false)
 const bills = [
   { id: 1, name: "Internet", amount: 200, duedate: "Oct 08", status: "Paid" },
   {
@@ -325,6 +335,12 @@ const handleAllBillPENDING = () => {
 const handleAddBill= () => {
   console.log(" เพิ่ม");
 };
-
-
+const Logout = () =>{
+  showLogout.value=true
+}
+const handleConfirm = () => { 
+  //remove token and logout
+  console.log("Confirmed logut!")
+  showLogout.value = false
+}
 </script>

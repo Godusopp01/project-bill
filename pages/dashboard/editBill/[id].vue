@@ -23,7 +23,7 @@ const router =useRouter()
 
 const billId =route.params.id
 const goToDashboard =()=>{
-    router.push('/dashboard')
+    router.back()
 }
 const editbill =()=>{
     console.log("edit")
