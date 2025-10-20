@@ -1,5 +1,6 @@
 
 export default defineNuxtRouteMiddleware((to, from) => {
+  return;
   const routerUnneedAuth = [
     "login",
     "register",
