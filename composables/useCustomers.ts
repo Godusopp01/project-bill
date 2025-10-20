@@ -10,7 +10,7 @@ interface Customer {
 
 export const useCustomers = () => {
   const customers = useState<Customer[]>('customers', () => [
-    { id: '01', firstName: 'John', lastName: 'Doe', email: 'john@***', phone: '09**' }
+    { id: '01', firstName: 'John', lastName: '', email: 'john@***', phone: '09**' }
     ]);
 
 

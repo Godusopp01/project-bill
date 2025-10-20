@@ -1,7 +1,7 @@
 <template>
- <div class="bg-[#f5efe4] min-h-screen flex">
+ <div class="bg-[#F5EBE0] min-h-screen flex">
     
-    <Sidebar />
+    
 
     <main class="flex-1 p-6">
       <div class="flex items-center mb-6 gap-4">
@@ -54,11 +54,14 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-import Sidebar from '~/components/sidebar.vue';
 import { useCustomers } from '../../composables/useCustomers';
 import { ArrowLeftIcon, MagnifyingGlassIcon, PencilIcon } from '@heroicons/vue/24/outline'
 
 const router = useRouter();
+
+definePageMeta({
+  layout: 'default' // เรียก sidebar จาก default.vue
+})
 
 const { customers } = useCustomers();
 

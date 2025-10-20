@@ -1,6 +1,6 @@
 <template>
-  <div class="flex bg-[#f5efe4] min-h-screen">
-    <Sidebar />
+  <div class="flex bg-[#F5EBE0] min-h-screen">
+   
     
     <main class="flex-1 p-2 sm:p-8">
       <button @click="goBack" class="rounded-full hover:bg-gray-200">
@@ -19,7 +19,7 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-import Sidebar from '~/components/sidebar.vue';
+
 import CustomerForm from '~/components/CustomerForm.vue';
 import { useCustomers } from '../../composables/useCustomers'; 
 import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
