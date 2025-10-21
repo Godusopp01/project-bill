@@ -77,6 +77,10 @@ import { ref } from 'vue'
 import { navigateTo } from '#app'
 import axios from 'axios'
 
+definePageMeta({
+  layout: 'auth'
+})
+
 const username = ref('')
 const email = ref('')
 const password = ref('')
@@ -106,7 +110,7 @@ const handleRegister = async () => {
 
   try {
     //API
-    const res = await axios.post('https://api-domain.com/register', {
+    const res = await axios.post('http://localhost:3000/api/register', {
       username: username.value,
       email: email.value,
       password: password.value,

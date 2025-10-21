@@ -52,11 +52,15 @@
   </div>
 </template>
 
-<script setup>
+<script setup lang="ts">
 import { ref } from 'vue'
 import axios from 'axios'
 import { navigateTo } from '#app'
- 
+
+definePageMeta({
+  layout: 'auth' 
+})
+
 const email = ref('')
 const password = ref('')
 const stayLoggedIn = ref(false)
@@ -65,19 +69,22 @@ const isLoading = ref(false)
 const handleLogin = async () => {
   if (!email.value || !password.value) return alert('Please fill in both fields.')
 
+  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+  if (!emailPattern.test(email.value)) return alert('Invalid email format.')
+
   isLoading.value = true
   try {
     const res = await axios.post('http://localhost:3000/api/login', {
       email: email.value,
-      password: password.value,
+      password: password.value
     })
+
     if (res.data.success) {
-      if (stayLoggedIn.value) {
-        localStorage.setItem('authToken', res.data.token)
-      }
+      if (stayLoggedIn.value) localStorage.setItem('authToken', res.data.token)
+      localStorage.setItem('authToken', res.data.token)
       navigateTo('/dashboard')
     } else {
-      alert('Invalid email or password.')
+      alert(res.data.message || 'Invalid email or password.')
     }
   } catch (err) {
     console.error(err)
