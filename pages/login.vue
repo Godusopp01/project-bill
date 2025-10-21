@@ -56,7 +56,7 @@
 import { ref } from 'vue'
 import axios from 'axios'
 import { navigateTo } from '#app'
-
+ 
 const email = ref('')
 const password = ref('')
 const stayLoggedIn = ref(false)
