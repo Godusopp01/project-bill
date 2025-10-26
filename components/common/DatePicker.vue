@@ -42,14 +42,14 @@ watch(
 </script>
 
 <style scoped>
-/*  ช่อง input */
+
 ::v-deep(.custom-datepicker-input) {
   background-color: #F4EFEF !important;
   color: #333;                         
   caret-color: #333;                   
 }
 
-/* ปรับ popup calendar ให้เข้าธีม */
+
 ::v-deep(.dp__theme_light) {
   --dp-background-color: #F4EFEF;      
   --dp-text-color: #333;                

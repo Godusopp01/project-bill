@@ -187,7 +187,7 @@ import SideBox from "~/components/common/SideBox.vue";
 import SearchInput from "~/components/ui/SearchInput.vue";
 import OverallCard from "~/components/ui/OverallCard.vue";
 import SummaryCard from "~/components/ui/SummaryCard.vue";
-import ActionButton from "~/components/ui/ActionButton.vue";
+import ActionButton from "~/components/base/ActionButton.vue";
 import { Doughnut } from 'vue-chartjs'
 import { Chart as ChartJS, Title, Tooltip, Legend, ArcElement, CategoryScale } from 'chart.js'
 defineEmits(['add'])
