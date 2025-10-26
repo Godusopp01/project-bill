@@ -5,12 +5,13 @@ interface Customer {
   lastName: string;
   email: string;
   phone: string;
- 
-}
+  address: string;
+  };
+
 
 export const useCustomers = () => {
   const customers = useState<Customer[]>('customers', () => [
-    { id: '01', firstName: 'John', lastName: '', email: 'john@***', phone: '09**' }
+    { id: '01', firstName: 'John', lastName: 'sams', email: 'john@***', phone: '09**' , address: '123 Main St', account: '1234567890', paymentMethod:  { id: 1, label: "QR Payment", iconUrl: "/imgPayment.png" }},
     ]);
 
 

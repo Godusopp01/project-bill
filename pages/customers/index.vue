@@ -60,7 +60,7 @@ import { ArrowLeftIcon, MagnifyingGlassIcon, PencilIcon } from '@heroicons/vue/2
 const router = useRouter();
 
 definePageMeta({
-  layout: 'default' // เรียก sidebar จาก default.vue
+  layout: 'default' 
 })
 
 const { customers } = useCustomers();

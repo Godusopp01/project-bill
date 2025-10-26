@@ -11,6 +11,7 @@
         
         <div class="lg:col-span-2">
          <CustomerForm
+        :initialData="customerToEdit"
         title="Edit Customer"
         submit-button-text="Save"
         @cancel="goBack"
@@ -64,12 +65,17 @@
 <script setup lang="ts">
 import { ref } from 'vue';
 import { useRouter } from 'vue-router';
-import CustomerForm from '~/components/CustomerForm.vue'; 
+import CustomerForm from '~/components/Form.Customer/CustomerForm.vue'; 
 import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
+
+const { customers } = useCustomers();
+const customerToEdit = customers.value[0];
 
 const router = useRouter();
 
 function goBack() {
   router.back();
 }
+
+
 </script>

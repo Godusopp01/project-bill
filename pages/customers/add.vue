@@ -20,7 +20,7 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 
-import CustomerForm from '~/components/CustomerForm.vue';
+import CustomerForm from '~/components/Form.Customer/CustomerForm.vue';
 import { useCustomers } from '../../composables/useCustomers'; 
 import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
 
@@ -33,7 +33,8 @@ interface CustomerFormData {
   lastName: string;
   email: string;
   phone: string;
-  
+  address: string;
+  account: string;
 }
 
 function handleCreateCustomer(formData: CustomerFormData) {
