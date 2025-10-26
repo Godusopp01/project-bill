@@ -67,12 +67,24 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import CustomerForm from '~/components/Form.Customer/CustomerForm.vue'; 
 import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
-
-const { customers } = useCustomers();
-const customerToEdit = customers.value[0];
+import { useCustomers } from '~/composables/useCustomers';
 
 const router = useRouter();
+const route = useRoute();
 
+const { customers } = useCustomers();
+
+const customerToEdit = computed(() => {
+  const customerId = route.params.id as string;
+  const foundCustomer = customers.value.find(customer => customer.id === customerId);
+
+  // ---- เพิ่มบรรทัดนี้เพื่อ Debug ----
+  console.log('Finding customer with ID:', customerId);
+  console.log('Found customer data:', foundCustomer);
+  // --------------------------------
+
+  return foundCustomer;
+});
 function goBack() {
   router.back();
 }
