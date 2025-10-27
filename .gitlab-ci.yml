@@ -111,3 +111,24 @@ notify_discord:
   dependencies:
     - validate_mr
   when: always
+
+notify_discord_on_merge:
+  stage: notify
+  image: curlimages/curl:latest
+  script:
+    - |
+      # แจ้งเตือนเมื่อมีการ merge
+      if [ "$CI_COMMIT_REF_NAME" = "main" ] || [ "$CI_COMMIT_REF_NAME" = "dev" ]; then
+        MESSAGE="🎉 มีการ Merge เข้า branch $CI_COMMIT_REF_NAME แล้ว!"
+        COMMIT_MESSAGE=$(git log -1 --pretty=format:"%s" 2>/dev/null || echo "Merge commit")
+        FULL_MESSAGE="$MESSAGE | $CI_PROJECT_NAME | Commit: $COMMIT_MESSAGE | $CI_PIPELINE_URL"
+        
+        curl -H "Content-Type: application/json" \
+          -d "{\"content\": \"$FULL_MESSAGE\"}" \
+          "$DISCORD_WEBHOOK_URL" || echo "Failed to send Discord notification"
+      fi
+  
+  rules:
+    - if: $CI_PIPELINE_SOURCE == "push" && ($CI_COMMIT_REF_NAME == "main" || $CI_COMMIT_REF_NAME == "dev")
+  
+  when: always

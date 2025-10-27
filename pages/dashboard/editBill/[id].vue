@@ -16,8 +16,8 @@
 
 <script setup lang="ts">
 import SideBox from '~/components/common/SideBox.vue'
-import Buttonback from '~/components/ui/Buttonback.vue'
-import FormEditBill from '~/components/ui/FormEditBill.vue'
+import Buttonback from '~/components/base/Buttonback.vue'
+import FormEditBill from '~/components/Form/Form-Edit-Bill.vue'
 const route =useRoute()
 const router =useRouter()
 
