@@ -78,10 +78,10 @@ const customerToEdit = computed(() => {
   const customerId = route.params.id as string;
   const foundCustomer = customers.value.find(customer => customer.id === customerId);
 
-  // ---- เพิ่มบรรทัดนี้เพื่อ Debug ----
+
   console.log('Finding customer with ID:', customerId);
   console.log('Found customer data:', foundCustomer);
-  // --------------------------------
+  
 
   return foundCustomer;
 });
