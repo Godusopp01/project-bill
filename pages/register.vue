@@ -15,6 +15,7 @@
             class="w-full px-3 py-2 border border-gray-300 rounded bg-[#858181]/64 focus:outline-none"
             required
           />
+          <p v-if="errors.username" class="text-red-500 text-sm mt-1">{{ errors.username }}</p>
         </div>
 
         <div>
@@ -26,6 +27,7 @@
             class="w-full px-3 py-2 border border-gray-300 rounded bg-[#858181]/64 focus:outline-none"
             required
           />
+          <p v-if="errors.email" class="text-red-500 text-sm mt-1">{{ errors.email }}</p>
         </div>
 
         <div>
@@ -37,10 +39,11 @@
             class="w-full px-3 py-2 border border-gray-300 rounded bg-[#858181]/64 focus:outline-none"
             required
           />
+          <p v-if="errors.password" class="text-red-500 text-sm mt-1">{{ errors.password }}</p>
         </div>
 
         <div>
-          <label for="email" class="block text-sm font-semibold mb-1">CONFIRM PASSWORD</label>
+          <label for="confirmpassword" class="block text-sm font-semibold mb-1">CONFIRM PASSWORD</label>
           <input
             v-model="confirmpassword"
             id="confirmpassword"
@@ -48,15 +51,13 @@
             class="w-full px-3 py-2 border border-gray-300 rounded bg-[#858181]/64 focus:outline-none"
             required
           />
+          <p v-if="errors.confirmpassword" class="text-red-500 text-sm mt-1">{{ errors.confirmpassword }}</p>
         </div>
 
         <div class="flex items-center justify-between text-sm">
-          <label class="flex items-center space-x-2">
-            <input type="checkbox" v-model="stayLoggedIn" class="form-checkbox" />
-            <span>ACCEPT RULES</span>
-          </label>
-        
+          <CheckboxAcceptRules v-model="acceptRules" label="ACCEPT RULES" />
         </div>
+        
         <div class="flex flex-col items-center justify-center ">
           <button
             type="submit"
@@ -72,60 +73,121 @@
   </div>
 </template>
 
-<script setup>
-import { ref } from 'vue'
+<script setup lang="ts">
+import { ref, onMounted } from 'vue'
 import { navigateTo } from '#app'
 import axios from 'axios'
+import CheckboxAcceptRules from '~/components/common/CheckboxAcceptRules.vue'
 
-definePageMeta({
-  layout: 'auth'
-})
+definePageMeta({ layout: 'auth' })
 
 const username = ref('')
 const email = ref('')
 const password = ref('')
 const confirmpassword = ref('')
+const acceptRules = ref(false)
 const stayLoggedIn = ref(false)
 const isLoading = ref(false)
+const errors = ref({
+  username: '',
+  email: '',
+  password: '',
+  confirmpassword: '',
+  acceptRules: ''
+})
+
+// ใช้ let ธรรมดา + type any
+let iziToast: any = null
+
+onMounted(async () => {
+  // dynamic import iziToast
+  const module = await import('izitoast')
+  iziToast = module.default || module // บางเวอร์ชันต้องใช้ module.default
+  await import('izitoast/dist/css/iziToast.min.css')
+})
+
+const validateForm = () => {
+  let valid = true
+  errors.value.email = ''
+  errors.value.password = ''
+  if (!username.value) {
+    errors.value.username = 'Please enter your username.'
+    valid = false
+  }
+
+  if (!email.value) {
+    errors.value.email = 'Please enter your email.'
+    valid = false
+  } else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.value)) {
+    errors.value.email = 'Invalid email format.'
+    valid = false
+  }
+
+  if (!password.value) {
+    errors.value.password = 'Please enter your password.'
+    valid = false
+  } else if (password.value.length < 6) {
+    errors.value.password = 'Password must be at least 6 characters.'
+    valid = false
+  }
+
+  if (!confirmpassword.value) {
+    errors.value.confirmpassword = 'Please confirm your password.'
+    valid = false
+  } else if (password.value !== confirmpassword.value) {
+    errors.value.confirmpassword = 'Passwords do not match.'
+    valid = false
+  }
+
+  if (!acceptRules.value) {
+    errors.value.acceptRules = 'You must accept the rules to register.'
+    valid = false
+  }
+
+  if (!valid && iziToast) {
+    iziToast.warning({
+      title: 'Form Incomplete',
+      message: 'Please fill in all required fields correctly',
+      position: 'topRight'
+    })
+  }
+
+  return valid
+}
 
 const handleRegister = async () => {
- 
-  if (!username.value || !email.value || !password.value || !confirmpassword.value) {
-    alert("Please fill in all fields.")
-    return
-  }
-
-  if (password.value !== confirmpassword.value) {
-    alert("Passwords do not match!")
-    return
-  }
-
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  if (!emailPattern.test(email.value)) {
-    alert("Please enter a valid email.")
-    return
-  }
+  if (!validateForm()) return
 
   isLoading.value = true
 
   try {
-    //API
     const res = await axios.post('http://localhost:3000/api/register', {
       username: username.value,
       email: email.value,
-      password: password.value,
-      stayLoggedIn: stayLoggedIn.value
+      password: password.value
     })
 
     if (res.data.success) {
-      alert('Registration successful!')
-      navigateTo('/login')  
+      iziToast?.success({
+        title: 'Success',
+        message: 'You can Login now',
+        position: 'topRight'
+      })
+      navigateTo('/login')
     } else {
-      alert(res.data.message)
+      iziToast?.error({
+        title: 'Failed',
+        message: res.data.message || 'Please try again.',
+        position: 'topRight'
+      })
     }
   } catch (err) {
     console.error(err)
-    alert('Registration failed')
+    iziToast?.error({
+      title: 'Server Error',
+      message: 'Cannot connect to server',
+      position: 'topRight'
+    })
   } finally {
     isLoading.value = false
   }

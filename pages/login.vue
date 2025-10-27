@@ -15,6 +15,7 @@
             required
           />
         </div>
+        <p v-if="errors.email" class="text-red-500 text-sm mt-1">{{ errors.email }}</p>
 
         <div>
           <label for="password" class="block text-sm font-semibold mb-1">PASSWORD</label>
@@ -26,13 +27,11 @@
             required
           />
         </div>
+        <p v-if="errors.password" class="text-red-500 text-sm mt-1">{{ errors.password }}</p>
 
         <div class="flex items-center justify-between text-sm">
-          <label class="flex items-center space-x-2">
-            <input type="checkbox" v-model="stayLoggedIn" class="form-checkbox" />
-            <span>Stay logged in</span>
-          </label>
-          <div>
+          <CheckboxStayLogged v-model="stayLoggedIn" label="Stay logged in" />
+        <div>
             WANNA SIGN UP?
             <NuxtLink to="/register" class="text-green-600 font-semibold">CLICK HERE</NuxtLink>
           </div>
@@ -56,6 +55,15 @@
 import { ref } from 'vue'
 import axios from 'axios'
 import { navigateTo } from '#app'
+import CheckboxStayLogged from '~/components/common/CheckboxStayLogged.vue'
+
+let iziToast: any = null
+
+onMounted(async () => {
+  const module = await import('izitoast')
+  iziToast = module.default
+  await import('izitoast/dist/css/iziToast.min.css')
+})
 
 definePageMeta({
   layout: 'auth' 
@@ -66,13 +74,50 @@ const password = ref('')
 const stayLoggedIn = ref(false)
 const isLoading = ref(false)
 
+const errors = ref({
+  email: '',
+  password: ''
+})
+
+const validateForm = () => {
+  let valid = true
+  errors.value.email = ''
+  errors.value.password = ''
+
+  if (!email.value) {
+    errors.value.email = 'Please enter your email.'
+    valid = false
+  } else {
+    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+    if (!emailPattern.test(email.value)) {
+      errors.value.email = 'Invalid email format'
+      valid = false
+    }
+  }
+
+  if (!password.value) {
+    errors.value.password = 'Please enter your password'
+    valid = false
+  } else if (password.value.length < 6) {
+    errors.value.password = 'Password at least 6 characters'
+    valid = false
+  }
+
+  if (!valid && iziToast) {
+    iziToast.warning({
+      title: 'Form Incomplete',
+      message: 'Please fill in all required fields correctly',
+      position: 'topRight'
+    })
+  }
+
+  return valid
+}
+
 const handleLogin = async () => {
-  if (!email.value || !password.value) return alert('Please fill in both fields.')
-
-  const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-  if (!emailPattern.test(email.value)) return alert('Invalid email format.')
-
+  if (!validateForm()) return
   isLoading.value = true
+
   try {
     const res = await axios.post('http://localhost:3000/api/login', {
       email: email.value,
@@ -81,14 +126,29 @@ const handleLogin = async () => {
 
     if (res.data.success) {
       if (stayLoggedIn.value) localStorage.setItem('authToken', res.data.token)
-      localStorage.setItem('authToken', res.data.token)
+      else sessionStorage.setItem('authToken', res.data.token)
+
+      iziToast.success({
+        title: 'Login Successful',
+        message: 'Welcome',
+        position: 'topRight'
+      })
+
       navigateTo('/dashboard')
     } else {
-      alert(res.data.message || 'Invalid email or password.')
+      iziToast.error({
+        title: 'Error',
+        message: res.data.message || 'Invalid email or password',
+        position: 'topRight'
+      })
     }
   } catch (err) {
     console.error(err)
-    alert('Login failed. Please try again later.')
+    iziToast.error({
+      title: 'Server Error',
+      message: 'Cannot connect to the server',
+      position: 'topRight'
+    })
   } finally {
     isLoading.value = false
   }
