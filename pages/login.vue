@@ -53,126 +53,27 @@
 
 <script setup lang="ts">
 import { ref } from 'vue'
-import axios from 'axios'
 import { navigateTo } from '#app'
 import CheckboxStayLogged from '~/components/common/CheckboxStayLogged.vue'
-
-let iziToast: any = null
-
-onMounted(async () => {
-  const module = await import('izitoast')
-  iziToast = module.default
-  await import('izitoast/dist/css/iziToast.min.css')
-})
+import { useAuth } from '~/composables/useAuth'
 
 definePageMeta({
   layout: 'auth' 
 })
 
+const { errors, isLoading, login } = useAuth()
+
 const email = ref('')
 const password = ref('')
 const stayLoggedIn = ref(false)
-const isLoading = ref(false)
-
-const errors = ref({
-  email: '',
-  password: ''
-})
-
-const validateForm = () => {
-  let valid = true
-  errors.value.email = ''
-  errors.value.password = ''
-
-  if (!email.value) {
-    errors.value.email = 'Please enter your email.'
-    valid = false
-  } else {
-    const emailPattern = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
-    if (!emailPattern.test(email.value)) {
-      errors.value.email = 'Invalid email format'
-      valid = false
-    }
-  }
-  
-  if (!password.value) {
-    errors.value.password = 'Please enter your password'
-    valid = false
-  } else {
-    const pwPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_\-+=[\]{};:'",.<>/?\\|`~]).{8,}$/
-    if (!pwPattern.test(password.value)) {
-      errors.value.password =
-        'Password must be at least 8 characters and include uppercase, lowercase, number, and special character'
-      valid = false
-    }
-  }
-
-  if (!valid && iziToast) {
-    iziToast.warning({
-      title: 'Form Incomplete',
-      message: 'Please fill in all required fields correctly',
-      position: 'topRight'
-    })
-  }
-
-  return valid
-}
 
 const handleLogin = async () => {
-  if (!validateForm()) return
-  isLoading.value = true
-
-  try {
-    const res = await axios.post(
-      'https://apiv2.detectivedocs.xyz/auth/login',
-      {
-        username: email.value, 
-        password: password.value
-      },
-      {
-        headers: {
-          'Content-Type': 'application/json',
-          'Authorization': 'Bearer YOUR_SECRET_TOKEN'
-        }
-      }
-    )
-
-    if (res.status === 200 && res.data?.access_token) {
-      const token = res.data.access_token
-
-      if (stayLoggedIn.value) {
-        localStorage.setItem('authToken', token)
-      } else {
-        sessionStorage.setItem('authToken', token)
-      }
-
-      iziToast.success({
-        title: 'Login Successful',
-        message: 'Welcome back!',
-        position: 'topRight'
-      })
-
-      navigateTo('/dashboard')
-    } else {
-      iziToast.error({
-        title: 'Login Failed',
-        message: res.data.message || 'Invalid username or password',
-        position: 'topRight'
-      })
-    }
-  } catch (err: any) {
-    console.error('Login error:', err.response?.data || err.message)
-
-    iziToast.error({
-      title: 'Error',
-      message:
-        err.response?.data?.message ||
-        'Cannot connect to the server',
-      position: 'topRight'
-    })
-  } finally {
-    isLoading.value = false
-  }
+  const success = await login({
+    email: email.value,
+    password: password.value,
+    stayLoggedIn: stayLoggedIn.value
+  })
+  if (success) navigateTo('/dashboard')
 }
 
 </script>
