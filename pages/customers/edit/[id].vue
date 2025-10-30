@@ -69,31 +69,34 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue';
-import { useRouter } from 'vue-router';
-import CustomerForm from '~/components/Form.Customer/CustomerForm.vue'; 
-import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
-import { useCustomers, type Customer } from '~/composables/useCustomers';
+import { ref, computed } from 'vue'
+import { useRouter, useRoute } from 'vue-router'
+import CustomerForm from '~/components/Form.Customer/CustomerForm.vue'
+import { ArrowLeftIcon } from '@heroicons/vue/24/outline'
+import { useCustomerStore } from '~/stores/customer'
+import { storeToRefs } from 'pinia'
 
-const router = useRouter();
-const route = useRoute();
-const { customers, updateCustomer } = useCustomers();
+const router = useRouter()
+const route = useRoute()
+
+
+const customerStore = useCustomerStore()
+const { customers } = storeToRefs(customerStore)
+const { updateCustomer } = customerStore
+
 
 const customerToEdit = computed(() => {
-  const customerId = route.params.id as string;
-  const foundCustomer = customers.value.find(customer => customer.id === customerId);
+  const customerId = route.params.id as string
+  return customers.value.find(customer => customer.id === customerId)
+})
 
-  return foundCustomer;
-});
 
-function handleSave(updatedData: Customer) {
-  updateCustomer(updatedData);
-  goBack();
+function handleSave(updatedData: any) {
+  updateCustomer(updatedData)
+  goBack()
 }
 
 function goBack() {
-  router.back();
+  router.back()
 }
-
-
 </script>

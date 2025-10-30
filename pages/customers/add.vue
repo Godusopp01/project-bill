@@ -19,13 +19,13 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-
 import CustomerForm from '~/components/Form.Customer/CustomerForm.vue';
-import { useCustomers } from '../../composables/useCustomers'; 
+import { useCustomerStore } from '~/stores/customer'
 import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
 
 const router = useRouter();
-const { addCustomer } = useCustomers();
+const customerStore = useCustomerStore()
+const { addCustomer } = customerStore
 
 
 interface CustomerFormData {
@@ -35,6 +35,11 @@ interface CustomerFormData {
   phone: string;
   address: string;
   account: string;
+  paymentMethod: {
+    id: number;
+    label: string;
+    iconUrl: string;
+  }
 }
 
 function handleCreateCustomer(formData: CustomerFormData) {

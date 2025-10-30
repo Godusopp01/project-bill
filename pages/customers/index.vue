@@ -51,16 +51,15 @@
 
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
-import { useCustomers } from '../../composables/useCustomers';
-import { ArrowLeftIcon, MagnifyingGlassIcon, PencilIcon } from '@heroicons/vue/24/outline'
+import { useCustomerStore } from '~/stores/customer'
+import { ArrowLeftIcon, MagnifyingGlassIcon,} from '@heroicons/vue/24/outline'
 
 const router = useRouter();
+const { customers } = useCustomerStore(); 
 
 definePageMeta({
   layout: 'default' 
 })
-
-const { customers } = useCustomers();
 
 function goBack() {
   router.back();
