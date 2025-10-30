@@ -96,13 +96,13 @@ const errors = ref({
   acceptRules: ''
 })
 
-// ใช้ let ธรรมดา + type any
+
 let iziToast: any = null
 
 onMounted(async () => {
-  // dynamic import iziToast
+  
   const module = await import('izitoast')
-  iziToast = module.default || module // บางเวอร์ชันต้องใช้ module.default
+  iziToast = module.default || module 
   await import('izitoast/dist/css/iziToast.min.css')
 })
 
@@ -124,20 +124,25 @@ const validateForm = () => {
   }
 
   if (!password.value) {
-    errors.value.password = 'Please enter your password.'
-    valid = false
-  } else if (password.value.length < 6) {
-    errors.value.password = 'Password must be at least 6 characters.'
+  errors.value.password = 'Please enter your password'
+  valid = false
+} else {
+  // ตรวจ password: ตัวใหญ่, ตัวเล็ก, ตัวเลข, ตัวอักษรพิเศษ, ความยาว >= 8
+  const pwPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_\-+=[\]{};:'",.<>/?\\|`~]).{8,}$/
+  if (!pwPattern.test(password.value)) {
+    errors.value.password =
+      'Password must be at least 8 characters and include uppercase, lowercase, number, and special character'
     valid = false
   }
+}
 
-  if (!confirmpassword.value) {
-    errors.value.confirmpassword = 'Please confirm your password.'
-    valid = false
-  } else if (password.value !== confirmpassword.value) {
-    errors.value.confirmpassword = 'Passwords do not match.'
-    valid = false
-  }
+if (!confirmpassword.value) {
+  errors.value.confirmpassword = 'Please confirm your password.'
+  valid = false
+} else if (password.value && password.value !== confirmpassword.value) {
+  errors.value.confirmpassword = 'Passwords do not match.'
+  valid = false
+} 
 
   if (!acceptRules.value) {
     errors.value.acceptRules = 'You must accept the rules to register.'
@@ -161,31 +166,39 @@ const handleRegister = async () => {
   isLoading.value = true
 
   try {
-    const res = await axios.post('http://localhost:3000/api/register', {
+    const res = await axios.post('https://apiv2.detectivedocs.xyz/auth/register', {
       username: username.value,
       email: email.value,
       password: password.value
-    })
+    },
+    {
+    headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer YOUR_SECRET_TOKEN' 
+        }
+      }
+    )
 
-    if (res.data.success) {
+    if (res.status === 201 || res.data?.success) {
       iziToast?.success({
         title: 'Success',
-        message: 'You can Login now',
+        message: 'Account created successfully! You can log in now.',
         position: 'topRight'
       })
       navigateTo('/login')
     } else {
       iziToast?.error({
-        title: 'Failed',
+        title: 'Register Failed',
         message: res.data.message || 'Please try again.',
         position: 'topRight'
       })
     }
-  } catch (err) {
-    console.error(err)
+  } catch (err: any) {
+    console.error('Register error:', err.response?.data || err.message)
+
     iziToast?.error({
       title: 'Server Error',
-      message: 'Cannot connect to server',
+      message: err.response?.data?.message || 'Cannot connect to the server',
       position: 'topRight'
     })
   } finally {

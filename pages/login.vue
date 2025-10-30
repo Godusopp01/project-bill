@@ -94,13 +94,17 @@ const validateForm = () => {
       valid = false
     }
   }
-
+  
   if (!password.value) {
     errors.value.password = 'Please enter your password'
     valid = false
-  } else if (password.value.length < 6) {
-    errors.value.password = 'Password at least 6 characters'
-    valid = false
+  } else {
+    const pwPattern = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[!@#$%^&*()_\-+=[\]{};:'",.<>/?\\|`~]).{8,}$/
+    if (!pwPattern.test(password.value)) {
+      errors.value.password =
+        'Password must be at least 8 characters and include uppercase, lowercase, number, and special character'
+      valid = false
+    }
   }
 
   if (!valid && iziToast) {
@@ -119,38 +123,56 @@ const handleLogin = async () => {
   isLoading.value = true
 
   try {
-    const res = await axios.post('http://localhost:3000/api/login', {
-      email: email.value,
-      password: password.value
-    })
+    const res = await axios.post(
+      'https://apiv2.detectivedocs.xyz/auth/login',
+      {
+        username: email.value, 
+        password: password.value
+      },
+      {
+        headers: {
+          'Content-Type': 'application/json',
+          'Authorization': 'Bearer YOUR_SECRET_TOKEN'
+        }
+      }
+    )
 
-    if (res.data.success) {
-      if (stayLoggedIn.value) localStorage.setItem('authToken', res.data.token)
-      else sessionStorage.setItem('authToken', res.data.token)
+    if (res.status === 200 && res.data?.access_token) {
+      const token = res.data.access_token
+
+      if (stayLoggedIn.value) {
+        localStorage.setItem('authToken', token)
+      } else {
+        sessionStorage.setItem('authToken', token)
+      }
 
       iziToast.success({
         title: 'Login Successful',
-        message: 'Welcome',
+        message: 'Welcome back!',
         position: 'topRight'
       })
 
       navigateTo('/dashboard')
     } else {
       iziToast.error({
-        title: 'Error',
-        message: res.data.message || 'Invalid email or password',
+        title: 'Login Failed',
+        message: res.data.message || 'Invalid username or password',
         position: 'topRight'
       })
     }
-  } catch (err) {
-    console.error(err)
+  } catch (err: any) {
+    console.error('Login error:', err.response?.data || err.message)
+
     iziToast.error({
-      title: 'Server Error',
-      message: 'Cannot connect to the server',
+      title: 'Error',
+      message:
+        err.response?.data?.message ||
+        'Cannot connect to the server',
       position: 'topRight'
     })
   } finally {
     isLoading.value = false
   }
 }
+
 </script>
