@@ -1,8 +1,10 @@
 <template>
   <form @submit.prevent="handleSubmit" class="bg-white p-6 sm:p-8 rounded-xl shadow-lg w-full max-w-4xl mx-auto">
     <div class="flex items-center mb-6">
-      <h1 class="text-2xl font-bold text-gray-800">{{ title }}</h1>
-    </div>
+  <slot name="title">
+    <h1 class="text-3xl font-bold text-gray-800">{{ title }}</h1>
+  </slot>
+</div>
     <hr class="mb-6" />
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
@@ -120,13 +122,13 @@ const paymentOptions: PaymentOption[] = [
 
 
 const props = defineProps({
-  initialData: {
-    type: Object,
-    default: () => ({})
-  },
   title: {
     type: String,
     default: 'Create Customer'
+  },
+  initialData: {
+    type: Object,
+    default: () => ({})
   },
   submitButtonText: {
     type: String,

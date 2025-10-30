@@ -10,13 +10,19 @@
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch min-h-full">
         
         <div class="lg:col-span-2">
-         <CustomerForm
-        :initialData="customerToEdit"
-        title="Edit Customer"
-        submit-button-text="Save"
-        @cancel="goBack"
-        class="h-full"
-      />
+        <CustomerForm
+  :initialData="customerToEdit"
+  submit-button-text="Save"
+  @submit="handleSave"
+  @cancel="goBack"
+>
+  <template #title>
+    <div class="flex items-baseline gap-2">
+      <h1 class="text-3xl font-bold text-gray-800">Detail Customer</h1>
+      <span class="text-3xl font-bold text-red-600">(Can edit)</span>
+    </div>
+  </template>
+</CustomerForm>
         </div>
 
         <div class="lg:col-span-1 h-full">
@@ -67,24 +73,24 @@ import { ref } from 'vue';
 import { useRouter } from 'vue-router';
 import CustomerForm from '~/components/Form.Customer/CustomerForm.vue'; 
 import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
-import { useCustomers } from '~/composables/useCustomers';
+import { useCustomers, type Customer } from '~/composables/useCustomers';
 
 const router = useRouter();
 const route = useRoute();
-
-const { customers } = useCustomers();
+const { customers, updateCustomer } = useCustomers();
 
 const customerToEdit = computed(() => {
   const customerId = route.params.id as string;
   const foundCustomer = customers.value.find(customer => customer.id === customerId);
 
-
-  console.log('Finding customer with ID:', customerId);
-  console.log('Found customer data:', foundCustomer);
-  
-
   return foundCustomer;
 });
+
+function handleSave(updatedData: Customer) {
+  updateCustomer(updatedData);
+  goBack();
+}
+
 function goBack() {
   router.back();
 }

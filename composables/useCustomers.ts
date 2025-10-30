@@ -1,5 +1,5 @@
 
-interface Customer {
+export interface Customer {
   id: string;
   firstName: string;
   lastName: string;
@@ -24,8 +24,19 @@ export const useCustomers = () => {
     customers.value.push(newCustomer);
   };
 
+  const updateCustomer = (updatedData: Customer) => {
+    const customerIndex = customers.value.findIndex(c => c.id === updatedData.id);
+
+    if (customerIndex !== -1) {
+    
+      customers.value[customerIndex] = updatedData;
+    }
+   
+  };
+
   return {
     customers,
     addCustomer,
+    updateCustomer,
   };
 };
