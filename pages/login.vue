@@ -5,33 +5,26 @@
       <p class="text-center mt-1 mb-6 tracking-wide">LOGIN PAGE</p>
 
       <form @submit.prevent="handleLogin" class="space-y-4">
-        <div>
-          <label for="email" class="block text-sm font-semibold mb-1">E-MAIL</label>
-          <input
-            v-model="email"
-            id="email"
-            type="email"
-            class="w-full px-3 py-2 border border-gray-300 rounded bg-[#858181]/64 focus:outline-none"
-            required
-          />
-        </div>
-        <p v-if="errors.email" class="text-red-500 text-sm mt-1">{{ errors.email }}</p>
-
-        <div>
-          <label for="password" class="block text-sm font-semibold mb-1">PASSWORD</label>
-          <input
-            v-model="password"
-            id="password"
-            type="password"
-            class="w-full px-3 py-2 border border-gray-300 rounded bg-[#858181]/64 focus:outline-none"
-            required
-          />
-        </div>
-        <p v-if="errors.password" class="text-red-500 text-sm mt-1">{{ errors.password }}</p>
+        <BaseInputLogin
+          id="email"
+          label="E-MAIL"
+          type="text"
+          v-model="email"
+          :error="errors.email"
+          @input="clearError('email')"
+        />
+        <BaseInputLogin
+          id="password"
+          label="PASSWORD"
+          type="password"
+          v-model="password"
+          :error="errors.password"
+          @input="clearError('password')"
+        />
 
         <div class="flex items-center justify-between text-sm">
           <CheckboxStayLogged v-model="stayLoggedIn" label="Stay logged in" />
-        <div>
+          <div>
             WANNA SIGN UP?
             <NuxtLink to="/register" class="text-green-600 font-semibold">CLICK HERE</NuxtLink>
           </div>
@@ -55,7 +48,8 @@
 import { ref } from 'vue'
 import { navigateTo } from '#app'
 import CheckboxStayLogged from '~/components/common/CheckboxStayLogged.vue'
-import { useAuth } from '~/composables/useAuth'
+import { useAuth } from '~/stores/useAuth'
+import BaseInputLogin from '~/components/common/BaseInputLogin.vue'
 
 definePageMeta({
   layout: 'auth' 
@@ -67,6 +61,10 @@ const email = ref('')
 const password = ref('')
 const stayLoggedIn = ref(false)
 
+const clearError = (field: 'email' | 'password') => {
+  errors.value[field] = ''
+}
+
 const handleLogin = async () => {
   const success = await login({
     email: email.value,
@@ -75,5 +73,4 @@ const handleLogin = async () => {
   })
   if (success) navigateTo('/dashboard')
 }
-
 </script>

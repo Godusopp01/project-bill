@@ -20,7 +20,7 @@ export function useAuth() {
       await import('izitoast/dist/css/iziToast.min.css')
     }
   }
-  //register
+
   const validateRegister = (form: {
     username: string
     email: string
@@ -85,7 +85,7 @@ export function useAuth() {
       isLoading.value = false
     }
   }
-  //login
+
   const validateLogin = (form: { email: string; password: string }) => {
     errors.value.email = ''
     errors.value.password = ''
