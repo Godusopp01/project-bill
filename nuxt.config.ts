@@ -17,8 +17,5 @@ export default defineNuxtConfig({
     plugins: [
       tailwindcss(),
     ],
-  },
-  modules: [
-    '@pinia/nuxt',
-  ],
+  }
 });

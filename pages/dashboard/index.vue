@@ -125,7 +125,7 @@
               class="grid grid-cols-[1fr_2fr_2fr_2fr_2fr] bg-[#E8DED0] rounded-lg "
             >
               <div
-                class="p-3 border border-[#0000002B] border-x-0 border-l-1 rounded-l-lg font-normal text-center"
+                class="p-3 border border-[#0000002B] border-x-0 border-l rounded-l-lg font-normal text-center"
               >
                 ID
               </div>
@@ -145,7 +145,7 @@
                 DUEDATE
               </div>
               <div
-                class="p-3 border border-[#0000002B] border-x-0 font-normal text-center border-r-1 rounded-r-lg"
+                class="p-3 border border-[#0000002B] border-x-0 font-normal text-center border-r rounded-r-lg"
               >
                 STATUS
               </div>
@@ -191,7 +191,7 @@
   import SearchInput from "~/components/ui/SearchInput.vue";
   import OverallCard from "~/components/ui/OverallCard.vue";
   import SummaryCard from "~/components/ui/SummaryCard.vue";
-  import ActionButton from "~/components/ui/ActionButton.vue";
+  import ActionButton from "~/components/base/ActionButton.vue";
   import { Doughnut } from 'vue-chartjs'
   import { Chart as ChartJS, Title, Tooltip, Legend, ArcElement, CategoryScale } from 'chart.js'
   import ConfirmModal from "~/components/Modal/ConfirmModal.vue";
@@ -240,7 +240,12 @@
   onMounted(async ()=>{
     await getDataBills()
   })
-  
+
+  const mounted = ref(false)
+  onMounted(() => {
+    mounted.value = true
+  })
+
   const bills = ref<{
     id: number;
     name: string;
@@ -379,12 +384,15 @@
     router.push('/login')
   }
 
-  const today = dayjs().format('YYYY-MM-DD')
-  bills.value.forEach(bill => {
-    if (bill.status !== 'Paid' && dayjs(bill.duedate).isBefore(today)) {
-      bill.status = 'Late'
-    }
+  onMounted(() => {
+    const today = dayjs().format('YYYY-MM-DD')
+    bills.value.forEach(bill => {
+      if (bill.status !== 'Paid' && dayjs(bill.duedate).isBefore(today)) {
+        bill.status = 'Late'
+      }
+    })
   })
+
   const handleBillSelect = (bill: any) => {
     searchQuery.value = bill.name
     activeTab.value = bill.status as TabType

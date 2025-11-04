@@ -41,8 +41,7 @@ export const useBillsStore = defineStore("Bills",{
             status?: string;
         }): Promise<BillResponse | null>{
             try{
-                //const token =localStorage.getItem("authToken") ||  sessionStorage.getItem("authToken");
-                const token ='eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpZCI6MiwidXNlcm5hbWUiOiJhcmFrIiwiZW1haWwiOiJhcmFrQGV4YW1wbGUuY29tIiwicm9sZSI6InVzZXIiLCJpYXQiOjE3NjIyNDA2NTAsImV4cCI6MTc2MjMyNzA1MH0.AjG77qxclxJYID4hCeSRGWpv8PLE14_oRgI_MBHnbBo'
+                const token =localStorage.getItem("authToken") ||  sessionStorage.getItem("authToken");
 
                 if (!token) throw new Error("ไม่มีสิทธ์การเข้าถึง กำลังเปลี่ยนไปหน้า Login")
 
@@ -138,7 +137,7 @@ export const useBillsStore = defineStore("Bills",{
                         navigateTo("/login");
                 }
                 
-                console.error(" Error creating bill:", error);
+                console.error(" Error creating bill", error);
             return null;
             }
             return null;

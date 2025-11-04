@@ -18,7 +18,7 @@
           <div
             class="grid grid-cols-[0.7fr_1.5fr_1.5fr_1.5fr_0.5fr_0.5fr] sm:grid-cols-[1fr_2fr_2fr_2fr_1fr_0.5fr] bg-[#F4EFEF] rounded-lg mb-2 whitespace-nowrap "
           >
-            <div class="p-2 sm:p-3 border border-[#0000002B] border-x-0 border-l-1 rounded-l-lg font-normal text-center text-sm sm:text-base">
+            <div class="p-2 sm:p-3 border border-[#0000002B] border-x-0 border-l rounded-l-lg font-normal text-center text-sm sm:text-base">
               ID
             </div>
             <div class="p-2 sm:p-3 border border-[#0000002B] border-x-0 font-normal text-center text-sm sm:text-base">
@@ -33,7 +33,7 @@
             <div class="p-2 sm:p-3 border border-[#0000002B] border-x-0 font-normal text-center text-sm sm:text-base">
               STATUS
             </div>
-            <div class="p-2 sm:p-3 border border-[#0000002B] border-x-0 border-r-1 rounded-r-lg"></div>
+            <div class="p-2 sm:p-3 border border-[#0000002B] border-x-0 border-r rounded-r-lg"></div>
           </div>
 
           <!-- Rows -->
@@ -91,7 +91,7 @@
     <div class="flex flex-col md:flex-row w-full justify-between gap-8 pr-0 sm:pr-6 mt-6">
       <!-- Draft -->
       <div class="w-full">
-        <div class="bg-white rounded-lg min-h-[20rem]  shadow-md overflow-x-auto -mx-4 sm:mx-0">
+        <div class="bg-white rounded-lg min-h-80  shadow-md overflow-x-auto -mx-4 sm:mx-0">
           <!-- Header -->
           <div class="grid grid-cols-[1fr_2fr_2fr] bg-[#F7F2F2] rounded-lg whitespace-nowrap">
             <div class="p-2 sm:p-3 rounded-l-lg font-normal text-center text-sm sm:text-base">ID</div>
@@ -131,7 +131,7 @@
 
       <!-- Checked Bills -->
       <div class="w-full">
-        <div class="bg-white rounded-lg min-h-[20rem]  shadow-md overflow-x-auto -mx-4 sm:mx-0">
+        <div class="bg-white rounded-lg min-h-80  shadow-md overflow-x-auto -mx-4 sm:mx-0">
           <p class="font-extrabold text-md  px-4 py-2">บิลที่ตรวจสอบแล้ว</p>
           <div
             v-for="bill in DeleteList"
