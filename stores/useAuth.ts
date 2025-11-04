@@ -110,7 +110,7 @@ export function useAuth() {
     return valid
   }
 
-  const login = async (form: { email: string; password: string; stayLoggedIn: boolean }) => {
+  const login = async (form: { email: string; password: string;}) => {
     await initToast()
     if (!validateLogin(form)) return false
 
@@ -124,8 +124,17 @@ export function useAuth() {
 
       if (res.data?.access_token) {
         const token = res.data.access_token
-        if (form.stayLoggedIn) localStorage.setItem('authToken', token)
-        else sessionStorage.setItem('authToken', token)
+        
+        // Store token in sessionStorage
+        sessionStorage.setItem('authToken', token)
+        
+        const tokenCookie = useCookie('token', {
+          maxAge: 60 * 60 * 24 * 7, // 7 days
+          httpOnly: false,
+          secure: true,
+          sameSite: 'strict'
+        })
+        tokenCookie.value = token
 
         user.value = res.data.user || null
 
