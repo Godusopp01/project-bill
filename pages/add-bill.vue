@@ -6,7 +6,7 @@
     <!-- ID + DATE -->
     <div class="grid grid-cols-2 mt-3 gap-4">
       <div>
-        <label for="id" class="block text-m font-sarabun mb-1">ID</label>
+        <label for="id" class="block text-m font-sarabun mb-1">TYPE</label>
         <input
           id="id"
           type="text"
@@ -41,7 +41,7 @@
         <div class="flex gap-35 font-sarabun text-gray-800">
           <span>Name</span>
           <span>Price</span>
-          <span>Total</span>
+          <span>Amount</span>
         </div>
 
         <div class="flex items-center gap-2 text-gray-500 text-sm">
@@ -65,7 +65,7 @@
         <input
           v-model="item.name"
           type="text"
-          placeholder="Input name"
+          placeholder="Input item"
           class="px-3 py-2 border border-black/30 rounded placeholder-gray-400 text-black w-1/3"
         />
         <input

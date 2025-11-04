@@ -85,7 +85,7 @@ export function useAuth() {
       isLoading.value = false
     }
   }
-
+//////////////////////////
   const validateLogin = (form: { email: string; password: string }) => {
     errors.value.email = ''
     errors.value.password = ''
@@ -118,7 +118,7 @@ export function useAuth() {
     try {
       const { $axios } = useNuxtApp()
       const res = await $axios.post('/auth/login', {
-        username: form.email,
+        email: form.email,
         password: form.password
       })
 
