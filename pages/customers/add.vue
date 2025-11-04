@@ -3,9 +3,7 @@
    
     
     <main class="flex-1 p-2 sm:p-8">
-      <button @click="goBack" class="rounded-full hover:bg-gray-200">
-        <ArrowLeftIcon class="h-6 w-6 text-gray-700" />
-      </button>
+     <BackButton @click="goBack" />
 
       <CustomerForm 
         @submit="handleCreateCustomer" 
@@ -21,32 +19,44 @@
 import { useRouter } from 'vue-router';
 import CustomerForm from '~/components/Form.Customer/CustomerForm.vue';
 import { useCustomerStore } from '~/stores/customer'
-import { ArrowLeftIcon } from '@heroicons/vue/24/outline';
+import BackButton from '~/components/basecustomer/BackButton.vue';
 
 const router = useRouter();
 const customerStore = useCustomerStore()
-const { addCustomer } = customerStore
-
 
 interface CustomerFormData {
-  firstName: string;
-  lastName: string;
-  email: string;
-  phone: string;
-  address: string;
-  account: string;
-  paymentMethod: {
-    id: number;
-    label: string;
-    iconUrl: string;
+  firstname: string
+  lastname: string
+  email: string
+  phone: string
+  address: string
+  payment: string
+  bank: string
+  account: string
+}
+interface PaymentOption {
+  id: number | string;
+  label: string;
+  iconUrl: string;
+}
+
+const paymentOptions: PaymentOption[] = [
+  { id: 1, label: "QR Payment", iconUrl: "/imgPayment.png" },
+  { id: 2, label: "Master Card", iconUrl: "/MasterCard.png" },
+];
+
+async function handleCreateCustomer(formData: CustomerFormData & { paymentMethod?: PaymentOption | null }) {
+  try {
+    const payload = {
+      ...formData,
+      bank: formData.paymentMethod?.label || '',  
+    }
+    await customerStore.addCustomerToAPI(payload)
+    router.push('/customers')
+  } catch (error) {
+    console.error('Failed to add customer:', error)
   }
 }
-
-function handleCreateCustomer(formData: CustomerFormData) {
- addCustomer(formData);
-  router.push('/customers');
-}
-
 function goBack() {
   router.back();
 }

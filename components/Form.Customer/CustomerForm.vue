@@ -9,18 +9,18 @@
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
       <BaseInput
-        v-model="form.firstName"
+        v-model="form.firstname"
         id="firstName"
         label="First name"
         placeholder="Input firstname here"
-        :error="errors.firstName"
+        :error="errors.firstname"
       />
       <BaseInput
-        v-model="form.lastName"
+        v-model="form.lastname"
         id="lastName"
         label="Last name"
         placeholder="Input lastname here"
-        :error="errors.lastName"
+        :error="errors.lastname"
       />
     </div>
     
@@ -63,8 +63,8 @@
 
     <hr class="my-8" />
 
-    <h2 class="text-lg font-semibold text-gray-800 mb-4">Payment</h2>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+    <h2 v-if="showPayment" class="text-lg font-semibold text-gray-800 mb-4">Payment</h2>
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" v-if="showPayment">
        <PaymentSelect
         id="payment"
         label="Bank"
@@ -81,6 +81,23 @@
         :error="errors.account"
       />
     </div>
+
+    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-6">
+   <BaseInput
+      v-model="form.bank"
+      id="bank"
+      label="Bank"
+      placeholder="Bank name"
+      :error="errors.bank"
+    />
+     <BaseInput
+        v-model="form.account"
+        id="account"
+        label="Account"
+        placeholder="Number account"
+        :error="errors.account"
+      />
+</div>
 
 <div class="flex justify-end gap-4 mt-8 pt-6 border-t">
       <BaseButton 
@@ -133,27 +150,33 @@ const props = defineProps({
   submitButtonText: {
     type: String,
     default: 'Create' 
+  },
+    showPayment: {
+    type: Boolean,
+    default: true 
   }
 });
 
 
 const form = ref({
-  firstName: '',
-  lastName: '',
+  firstname: '',
+  lastname: '',
   email: '',
   phone: '',
   address: '',
   paymentMethod: null as PaymentOption | null,
+  bank: '',
   account: '',
 });
 
 const errors = reactive<{ [key: string]: string }>({
-  firstName: '',
-  lastName: '',
+  firstname: '',
+  lastname: '',
   email: '',
   phone: '',
   address: '',
   paymentMethod: '',
+  bank: '',
   account: '',
 });
 
@@ -172,12 +195,12 @@ function validateForm() {
   let isValid = true;
   const requiredMessage = "Don't correct"; 
 
-  if (!form.value.firstName.trim()) {
-    errors.firstName = requiredMessage;
+  if (!form.value.firstname.trim()) {
+    errors.firstname = requiredMessage;
     isValid = false;
   }
-  if (!form.value.lastName.trim()) {
-    errors.lastName = requiredMessage;
+  if (!form.value.lastname.trim()) {
+    errors.lastname = requiredMessage;
     isValid = false;
   }
   if (!form.value.email.trim()) {
@@ -192,10 +215,10 @@ function validateForm() {
     errors.address = requiredMessage;
     isValid = false;
   }
-   if (!form.value.paymentMethod) {
-    errors.bank = requiredMessage;
-    isValid = false;
-  }
+  if (!form.value.paymentMethod) {
+  errors.paymentMethod = requiredMessage
+  isValid = false
+}
   if (!form.value.account.trim()) {
     errors.account = requiredMessage;
     isValid = false;
@@ -204,8 +227,13 @@ function validateForm() {
 }
 
 function handleSubmit() {
-  if (validateForm()) {
-    emit('submit', form.value);
+  if (!validateForm()) return;
+
+  const payload = {
+    ...form.value,
+    payment: form.value.paymentMethod?.label || '',
   }
+
+  emit('submit', payload)
 }
 </script>

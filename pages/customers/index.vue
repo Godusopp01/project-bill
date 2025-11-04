@@ -1,17 +1,12 @@
 <template>
  <div class="bg-[#F5EBE0] min-h-screen flex">
-    
-    
-
     <main class="flex-1 p-6">
       <div class="flex items-center mb-6 gap-4">
-        <button @click="goBack" class="rounded-full hover:bg-gray-200 flex items-center justify-center">
-           <ArrowLeftIcon class="h-6 w-6 text-gray-700" />
-        </button>
-        <div class="flex items-center bg-[#E3DDDDAB] rounded-lg shadow-sm flex-1 max-w-md">
-          <MagnifyingGlassIcon class="h-5 w-5 ml-3 text-gray-400" />
-          <input type="text" placeholder="Type in to Search" class="flex-1 bg-transparent outline-none p-2" />
-        </div>
+       <BackButton @click="goBack" />
+          <SearchInput 
+          placeholder="Type in to Search"
+          class="flex-1 max-w-md"
+        />
          <NuxtLink to="/customers/add" class="ml-auto">
         <button class="bg-blue-400 text-white px-4 py-2 rounded hover:bg-blue-500 mt-25 ">ADD</button>
         </NuxtLink>
@@ -23,12 +18,12 @@
           <div class="w-3/12">NAME</div>
           <div class="w-2/12">TEL</div>
           <div class="w-3/12">EMAIL</div>
-          <div class="w-3/12"></div> </div>
+          </div>
 
         <div v-for="customer in customers" :key="customer.id" 
              class="flex items-center p-4 py-2 bg-[#f5efe4] rounded-lg shadow-sm border border-gray-300">
           <div class="w-1/12 text-blue-500 font-bold">{{ customer.id }}</div>
-          <div class="w-3/12">{{ customer.firstName }} {{ customer.lastName }}</div>
+          <div class="w-3/12">{{ customer.firstname }} {{ customer.lastname }}</div>
           <div class="w-2/12">{{ customer.phone }}</div>
           <div class="w-3/12">{{ customer.email }}</div>
 
@@ -52,18 +47,33 @@
 <script setup lang="ts">
 import { useRouter } from 'vue-router';
 import { useCustomerStore } from '~/stores/customer'
-import { ArrowLeftIcon, MagnifyingGlassIcon,} from '@heroicons/vue/24/outline'
+import BackButton from '~/components/basecustomer/BackButton.vue'
+import SearchInput from '~/components/basecustomer/SearchInput.vue'
 
 const router = useRouter();
-const { customers } = useCustomerStore(); 
+const customerStore = useCustomerStore()
+const customers = computed(() => customerStore.customers)
 
-definePageMeta({
-  layout: 'default' 
+async function loadCustomers() {
+  try {
+    await customerStore.fetchCustomersFromAPI()
+  } catch (error) {
+    console.error('Failed to load customers:', error) 
+  }
+}
+
+onMounted(async () => {
+  await loadCustomers()
 })
 
 function goBack() {
   router.back();
 }
+
+definePageMeta({
+  layout: 'default' 
+})
+
 </script>
 
 <style scoped>
