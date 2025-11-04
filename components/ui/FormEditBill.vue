@@ -161,7 +161,7 @@
 </template>
 
 <script setup lang="ts">
-import ActionButton from "./ActionButton.vue";
+import ActionButton from "../base/ActionButton.vue";
 import DatePicker from "../common/DatePicker.vue";
 interface PaymentOption {
   id: number;
