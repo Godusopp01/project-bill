@@ -213,7 +213,7 @@ watch(() => props.initialData, (newData) => {
 function validateForm() {
   Object.keys(errors).forEach((key) => (errors[key] = ''))
   let isValid = true
-  const requiredMessage = 'This field is required'
+  const requiredMessage = 'Don\'t correct'
 
   if (!form.value.firstname.trim()) { errors.firstname = requiredMessage; isValid = false }
   if (!form.value.lastname.trim()) { errors.lastname = requiredMessage; isValid = false }

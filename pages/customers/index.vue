@@ -6,6 +6,7 @@
           <SearchInput 
           placeholder="Type in to Search"
           class="flex-1 max-w-md"
+          v-model="searchQuery"
         />
          <NuxtLink to="/customers/add" class="ml-auto">
         <button class="bg-blue-400 text-white px-4 py-2 rounded hover:bg-blue-500 mt-25 ">ADD</button>
@@ -40,7 +41,7 @@
 
 
 <script setup lang="ts">
-import { computed, onMounted } from 'vue';
+import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useCustomerStore } from '~/stores/customer'
 import BackButton from '~/components/basecustomer/BackButton.vue'
@@ -50,8 +51,22 @@ import CustomerListHeader from '~/components/basecustomer/CustomerListHeader.vue
 const router = useRouter();
 const customerStore = useCustomerStore()
 const customers = computed(() => {
-  return [...customerStore.customers].sort((a, b) => b.id - a.id);
+  let filteredCustomers = [...customerStore.customers];
+  if (searchQuery.value) {
+    const lowerCaseQuery = searchQuery.value.toLowerCase();
+    
+    filteredCustomers = filteredCustomers.filter(customer => {
+      const firstnameMatch = customer.firstname.toLowerCase().includes(lowerCaseQuery)
+      const lastnameMatch = customer.lastname.toLowerCase().includes(lowerCaseQuery)
+      const emailMatch = customer.email.toLowerCase().includes(lowerCaseQuery)
+      const phoneMatch = customer.phone.toLowerCase().includes(lowerCaseQuery)
+      
+      return firstnameMatch || lastnameMatch || emailMatch || phoneMatch
+    })
+  }
+  return filteredCustomers.sort((a, b) => b.id - a.id);
 });
+const searchQuery = ref('');
 
 async function loadCustomers() {
   try {

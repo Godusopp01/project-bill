@@ -100,18 +100,34 @@ export const useCustomerStore = defineStore('customer', {
         return
       }
       try {
+        const payload = {
+          firstname: customer.firstname,
+          lastname: customer.lastname,
+          email: customer.email,
+          phone: customer.phone,
+          address: customer.address,
+          payment: customer.payment,
+          bank: customer.bank,
+          account: customer.account
+       
+        };
+
+        console.log('Clean payload for AddCustomer:', payload); 
+
         const { $axios } = useNuxtApp() 
         const response = await $axios.post<Customer>(
           '/customers', 
-          customer
+          payload 
         )
+        
         console.log('Added customer:', response.data)
         this.customers.push(response.data)
+
       } catch (err: any) {  
         console.error('Add customer failed:', err.response?.data || err.message)
       }
     },
-    
+
     async updateCustomerToAPI(customer: Customer) {
       if (process.server) return 
       const token = localStorage.getItem('access_token')
@@ -119,19 +135,19 @@ export const useCustomerStore = defineStore('customer', {
         console.warn('Cannot update customer: No "access_token".')
         return
       }
+      const payload = {
+        firstname: customer.firstname,
+        lastname: customer.lastname,
+        email: customer.email,
+        phone: customer.phone,
+        address: customer.address,
+        payment: customer.payment,
+        bank: customer.bank,
+        account: customer.account
+      };
+
       try {
-       
-        const payload: any = { ...customer };
-        delete payload.id;
-        delete payload.create_by;
-        delete payload.created_by;
-        delete payload.created_at;
-        delete payload.updated_at;
-        delete payload.deleted_at;
-        delete payload.paymentMethod;
-        
         const { $axios } = useNuxtApp() 
-        
         const response = await $axios.patch<Customer>(
           `/customers/${customer.id}`, 
           payload                     
@@ -144,7 +160,8 @@ export const useCustomerStore = defineStore('customer', {
 
       } catch (err: any) { 
         console.error('[STORE] API PATCH FAILED ');
-        console.error('Data we sent (Full Object):', customer); 
+        console.error('Data we ACTUALLY sent (Cleaned Payload):', payload); 
+        
         if (err.response) {
           console.error('API Validation Errors:', err.response.data?.message);
           console.error('Full API Response (Data):', err.response.data); 
