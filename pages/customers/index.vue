@@ -13,12 +13,7 @@
       </div>
 
       <div class="space-y-4">
-        <div class="flex px-4 py-5 bg-[#E8DED0] rounded-lg shadow-sm text-sm font-semibold text-black-600">
-          <div class="w-1/12">ID</div>
-          <div class="w-3/12">NAME</div>
-          <div class="w-2/12">TEL</div>
-          <div class="w-3/12">EMAIL</div>
-          </div>
+      <CustomerListHeader />
 
         <div v-for="customer in customers" :key="customer.id" 
              class="flex items-center p-4 py-2 bg-[#f5efe4] rounded-lg shadow-sm border border-gray-300">
@@ -45,10 +40,12 @@
 
 
 <script setup lang="ts">
+import { computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useCustomerStore } from '~/stores/customer'
 import BackButton from '~/components/basecustomer/BackButton.vue'
 import SearchInput from '~/components/basecustomer/SearchInput.vue'
+import CustomerListHeader from '~/components/basecustomer/CustomerListHeader.vue'
 
 const router = useRouter();
 const customerStore = useCustomerStore()

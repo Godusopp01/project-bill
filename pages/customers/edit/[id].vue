@@ -6,7 +6,7 @@
      <BackButton @click="goBack" />
 
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch min-h-full">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
         
         <div class="lg:col-span-2">
         <CustomerForm
@@ -25,34 +25,19 @@
 </CustomerForm>
         </div>
 
-        <div class="lg:col-span-1 h-full">
+       <div class="lg:col-span-1 h-full">
           <div class="bg-white p-6 rounded-xl shadow-lg h-full ">
             <h2 class="text-lg font-bold text-gray-800 mb-4 ">Related Bill</h2>
             
-             <div class="space-y-4">
-    <div 
-      v-for="(item, index) in customers_user" 
-      :key="index"
-      class="bg-white p-4 rounded-lg shadow-md flex items-center gap-4"
-    >
-      <span 
-        class="h-3 w-3 rounded-full flex-shrink-0"
-        :class="item.statusColor"
-      ></span>
-      <div class="flex-grow">
-        <p class="font-semibold text-gray-800">{{ item.category }}</p>
-        <p class="text-xs text-gray-500">Due {{ item.dueDate }}</p>
-      </div>
-      <p class="font-semibold text-gray-700">{{ item.price }}</p>
-      <button 
-        @click="viewDetail(item)"
-        class="px-4 py-1 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300"
-      >
-        VIEW
-      </button>
-    </div>
-  </div>
-          </div>
+            <div class="space-y-4">
+              <BillItem 
+                v-for="item in customers_user" 
+                :key="item.id"         
+                :item="item"           
+                @view-detail="viewDetail" 
+              />
+            </div>
+            </div>
         </div>
         
       </div>
@@ -61,10 +46,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import CustomerForm from '~/components/Form.Customer/CustomerForm.vue'
 import BackButton from '~/components/basecustomer/BackButton.vue'
+import BillItem from '~/components/Form.Customer/BillItem.vue'
 import { useCustomerStore } from '~/stores/customer'
 import { storeToRefs } from 'pinia'
 
@@ -86,20 +72,31 @@ const paymentOptions: PaymentOption[] = [
   { id: 2, label: "Master Card", iconUrl: "/MasterCard.png" },
 ];
 
-const customers_user = ref([
+type CustomerUser = {
+  id: number 
+  category: string
+  dueDate: string
+  price: string
+  statusColor: string
+}
+
+const customers_user = ref<CustomerUser[]>([ 
   {
+    id: 1, 
     category: 'Car',
     dueDate: 'Oct 02',
     price: 'THB 1,452',
     statusColor: 'bg-red-500'
   },
   {
+    id: 2, 
     category: 'Car',
     dueDate: 'May 02',
     price: 'THB 1,452',
     statusColor: 'bg-green-500'
   },
   {
+    id: 3, 
     category: 'Car',
     dueDate: 'Sep 02',
     price: 'THB 1,452',
@@ -107,16 +104,8 @@ const customers_user = ref([
   }
 ])
 
-type CustomerUser = {
-  category: string
-  dueDate: string
-  price: string
-  statusColor: string
-}
-
-
 const viewDetail = (item: CustomerUser) => {
-  console.log('View detail:', item)
+  console.log('View detail (from BillItem component):', item)
 }
 
 const customerToEdit = computed(() => {
