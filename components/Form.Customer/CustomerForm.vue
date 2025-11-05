@@ -180,7 +180,7 @@ const dynamicPaymentOptions = computed(() => {
       options.unshift({ 
         id: initialBankString, 
         label: initialBankString, 
-        iconUrl: '' 
+        iconUrl: 'https://siamwicker.com/wp-content/uploads/2022/04/logo-kbank.png'
       });
     }
   }
