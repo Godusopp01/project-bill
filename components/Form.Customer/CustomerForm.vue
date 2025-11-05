@@ -1,10 +1,12 @@
 <template>
   <form @submit.prevent="handleSubmit" class="bg-white p-6 sm:p-8 rounded-xl shadow-lg w-full max-w-4xl mx-auto">
+  
     <div class="flex items-center mb-6">
-  <slot name="title">
-    <h1 class="text-3xl font-bold text-gray-800">{{ title }}</h1>
-  </slot>
-</div>
+      <slot name="title">
+        <h1 class="text-3xl font-bold text-gray-800">{{ title }}</h1>
+      </slot>
+    </div>
+
     <hr class="mb-6" />
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
@@ -23,7 +25,6 @@
         :error="errors.lastname"
       />
     </div>
-    
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6 mb-6">
       <BaseInput
         v-model="form.email"
@@ -50,7 +51,6 @@
         </template>
       </BaseInput>
     </div>
-
     <div class="mb-6">
       <BaseTextarea
         v-model="form.address"
@@ -65,13 +65,32 @@
 
     <h2 v-if="showPayment" class="text-lg font-semibold text-gray-800 mb-4">Payment</h2>
     <div class="grid grid-cols-1 md:grid-cols-2 gap-6" v-if="showPayment">
-       <PaymentSelect
+      
+      <PaymentSelect
         id="payment"
         label="Bank"
-         placeholder="-- Select Bank --"
+        placeholder="-- Select Bank --"
         v-model="form.paymentMethod"
-        :options="paymentOptions"
+        :options="dynamicPaymentOptions" 
         :error="errors.paymentMethod"
+      />
+      
+      <BaseInput
+        v-model="form.account"
+        id="account"
+        label="Account"
+        placeholder="Number account"
+        :error="errors.account"
+      />
+    </div>
+
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" v-else>
+      <BaseInput
+        v-model="form.bank"
+        id="bank"
+        label="Bank"
+        placeholder="Bank name"
+        :error="errors.bank"
       />
       <BaseInput
         v-model="form.account"
@@ -82,35 +101,11 @@
       />
     </div>
 
-    <div v-else class="grid grid-cols-1 md:grid-cols-2 gap-6">
-   <BaseInput
-      v-model="form.bank"
-      id="bank"
-      label="Bank"
-      placeholder="Bank name"
-      :error="errors.bank"
-    />
-     <BaseInput
-        v-model="form.account"
-        id="account"
-        label="Account"
-        placeholder="Number account"
-        :error="errors.account"
-      />
-</div>
-
-<div class="flex justify-end gap-4 mt-8 pt-6 border-t">
-      <BaseButton 
-        type="button" 
-        variant="secondary" 
-        @click="$emit('cancel')"
-      >
+    <div class="flex justify-end gap-4 mt-8 pt-6 border-t">
+      <BaseButton type="button" variant="secondary" @click="$emit('cancel')">
         Cancel
       </BaseButton>
-      <BaseButton 
-        type="submit" 
-        variant="primary"
-      >
+      <BaseButton type="submit" variant="primary">
         <CheckIcon class="h-5 w-5" />
         {{ submitButtonText }}
       </BaseButton>
@@ -119,46 +114,35 @@
 </template>
 
 <script setup lang="ts">
-import { ref, reactive} from 'vue';
-import { EnvelopeIcon, DevicePhoneMobileIcon, CheckIcon } from '@heroicons/vue/24/outline';
-import BaseInput from '../basecustomer/Input.vue'; 
-import BaseTextarea from '../basecustomer/Textarea.vue'; 
-import BaseButton from '../basecustomer/Button.vue';
-import PaymentSelect from '../basecustomer/PaymentSelect.vue';
+import { ref, reactive, watch, computed } from 'vue'
+import { EnvelopeIcon, DevicePhoneMobileIcon, CheckIcon } from '@heroicons/vue/24/outline'
+import BaseInput from '../basecustomer/Input.vue'
+import BaseTextarea from '../basecustomer/Textarea.vue'
+import BaseButton from '../basecustomer/Button.vue'
+import PaymentSelect from '../basecustomer/PaymentSelect.vue'
 
 interface PaymentOption {
-  id: number | string;
-  label: string;
-  iconUrl: string;
+  id: number | string
+  label: string
+  iconUrl: string
 }
 
-const paymentOptions: PaymentOption[] = [
-  { id: 1, label: "QR Payment", iconUrl: "/imgPayment.png" },
-  { id: 2, label: "Master Card", iconUrl: "/MasterCard.png" },
-];
-
-
 const props = defineProps({
-  title: {
-    type: String,
-    default: 'Create Customer'
-  },
-  initialData: {
-    type: Object,
-    default: () => ({})
-  },
-  submitButtonText: {
-    type: String,
-    default: 'Create' 
-  },
-    showPayment: {
-    type: Boolean,
-    default: true 
+  title: { type: String, default: 'Create Customer' },
+  initialData: { type: Object, default: () => ({}) },
+  submitButtonText: { type: String, default: 'Create' },
+  showPayment: { type: Boolean, default: true },
+  paymentOptions: { 
+    type: Array as () => PaymentOption[],
+    default: () => []
   }
-});
+})
 
+
+const emit = defineEmits(['submit', 'cancel'])
 
 const form = ref({
+  id: null as number | null, 
   firstname: '',
   lastname: '',
   email: '',
@@ -167,7 +151,7 @@ const form = ref({
   paymentMethod: null as PaymentOption | null,
   bank: '',
   account: '',
-});
+})
 
 const errors = reactive<{ [key: string]: string }>({
   firstname: '',
@@ -178,62 +162,75 @@ const errors = reactive<{ [key: string]: string }>({
   paymentMethod: '',
   bank: '',
   account: '',
-});
+})
 
-onMounted(() => {
-  Object.assign(form.value, props.initialData);
-  if (props.initialData && props.initialData.paymentMethod) {
-    const payment = paymentOptions.find(p => p.label === props.initialData.paymentMethod.label || p.id === props.initialData.paymentMethod.id);
-    if (payment) form.value.paymentMethod = payment;
+const dynamicPaymentOptions = computed(() => {
+
+  const options = [...props.paymentOptions]; 
+  const initialBankString = props.initialData?.bank;
+
+
+  if (initialBankString) {
+ 
+    const alreadyExists = options.some(opt => opt.label === initialBankString);
+    
+ 
+    if (!alreadyExists) {
+    
+      options.unshift({ 
+        id: initialBankString, 
+        label: initialBankString, 
+        iconUrl: '' 
+      });
+    }
   }
+  return options;
 });
 
-const emit = defineEmits(['submit', 'cancel']);
+
+watch(() => props.initialData, (newData) => {
+  if (newData) {
+   
+    Object.assign(form.value, newData);
+
+  
+    if (props.showPayment && newData.bank) {
+   
+      const matchingPayment = dynamicPaymentOptions.value.find(
+        option => option.label === newData.bank
+      );
+
+      if (matchingPayment) {
+        form.value.paymentMethod = matchingPayment;
+      }
+    }
+  }
+}, { 
+  immediate: true, 
+  deep: true 
+});
 
 function validateForm() {
-  Object.keys(errors).forEach(key => errors[key] = '');
-  let isValid = true;
-  const requiredMessage = "Don't correct"; 
+  Object.keys(errors).forEach((key) => (errors[key] = ''))
+  let isValid = true
+  const requiredMessage = 'This field is required'
 
-  if (!form.value.firstname.trim()) {
-    errors.firstname = requiredMessage;
-    isValid = false;
-  }
-  if (!form.value.lastname.trim()) {
-    errors.lastname = requiredMessage;
-    isValid = false;
-  }
-  if (!form.value.email.trim()) {
-    errors.email = requiredMessage;
-    isValid = false;
-  }
-  if (!form.value.phone.trim()) {
-    errors.phone = requiredMessage;
-    isValid = false;
-  }
-  if (!form.value.address.trim()) {
-    errors.address = requiredMessage;
-    isValid = false;
-  }
-  if (!form.value.paymentMethod) {
-  errors.paymentMethod = requiredMessage
-  isValid = false
-}
-  if (!form.value.account.trim()) {
-    errors.account = requiredMessage;
-    isValid = false;
-  }
-  return isValid;
+  if (!form.value.firstname.trim()) { errors.firstname = requiredMessage; isValid = false }
+  if (!form.value.lastname.trim()) { errors.lastname = requiredMessage; isValid = false }
+  if (!form.value.email.trim()) { errors.email = requiredMessage; isValid = false }
+  if (!form.value.phone.trim()) { errors.phone = requiredMessage; isValid = false }
+  if (!form.value.address.trim()) { errors.address = requiredMessage; isValid = false }
+  if (props.showPayment && !form.value.paymentMethod) { errors.paymentMethod = requiredMessage; isValid = false }
+  
+  if (!form.value.account.trim()) { errors.account = requiredMessage; isValid = false }
+
+  return isValid
 }
 
 function handleSubmit() {
-  if (!validateForm()) return;
+  if (!validateForm()) return
 
-  const payload = {
-    ...form.value,
-    payment: form.value.paymentMethod?.label || '',
-  }
-
-  emit('submit', payload)
+ 
+  emit('submit', form.value)
 }
 </script>

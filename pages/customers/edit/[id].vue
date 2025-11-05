@@ -12,7 +12,8 @@
         <CustomerForm
   :initialData="customerToEdit"
   submit-button-text="Save"
-  :showPayment="false"
+  :showPayment="true"  
+  :paymentOptions="paymentOptions" 
   @submit="handleSave"
   @cancel="goBack"
 >
@@ -60,6 +61,7 @@ const route = useRoute()
 
 const customerStore = useCustomerStore()
 const { customers } = storeToRefs(customerStore)
+
 
 interface PaymentOption {
   id: number | string;
@@ -113,12 +115,32 @@ const customerToEdit = computed(() => {
   return customers.value.find(c => c.id === id) || {}
 })
 
+
+
 async function handleSave(formData: any) {
   try {
-    await customerStore.updateCustomerToAPI(formData)
+    const currentCustomerId = Number(route.params.id)
+    if (!currentCustomerId) {
+      console.error('Cannot update: Customer ID is missing from route.')
+      return
+    }
+    const dataToSave: any = {
+      ...customerToEdit.value, 
+      ...formData,            
+      id: currentCustomerId,
+      bank: formData.paymentMethod?.label || '', 
+      payment: ''                                
+    }
+    delete dataToSave.paymentMethod;
+
+    console.log('Final complete data being sent:', dataToSave);
+    
+    await customerStore.updateCustomerToAPI(dataToSave)
+    
     router.push('/customers')
+
   } catch (err) {
-    console.error('Update failed', err)
+    console.error('Update failed (in handleSave):', err)
   }
 }
 

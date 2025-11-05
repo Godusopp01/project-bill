@@ -49,7 +49,9 @@ import CustomerListHeader from '~/components/basecustomer/CustomerListHeader.vue
 
 const router = useRouter();
 const customerStore = useCustomerStore()
-const customers = computed(() => customerStore.customers)
+const customers = computed(() => {
+  return [...customerStore.customers].sort((a, b) => b.id - a.id);
+});
 
 async function loadCustomers() {
   try {
@@ -60,9 +62,14 @@ async function loadCustomers() {
 }
 
 onMounted(async () => {
-  await loadCustomers()
+  
+  if (customers.value.length === 0) {
+    console.log('Store is empty, fetching from API...')
+    await loadCustomers()
+  } else {
+    console.log('Using existing (updated) data from Pinia store.')
+  }
 })
-
 function goBack() {
   router.back();
 }
