@@ -27,6 +27,7 @@
     "vue-router": "^4.6.3"
   },
   "devDependencies": {
-    "@netlify/nuxt": "^0.2.5"
+    "@netlify/nuxt": "^0.2.5",
+    "@types/axios": "^0.9.36"
   }
 }

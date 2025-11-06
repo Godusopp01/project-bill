@@ -140,6 +140,8 @@ export function useAuth() {
       if (res.data?.access_token) {
         const token = res.data.access_token
         
+        localStorage.setItem('access_token', token)
+        user.value = res.data.user || null
         // Store token in sessionStorage
         sessionStorage.setItem('authToken', token)
         

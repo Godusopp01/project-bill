@@ -1,34 +1,25 @@
 <template>
  <div class="bg-[#F5EBE0] min-h-screen flex">
-    
-    
-
     <main class="flex-1 p-6">
       <div class="flex items-center mb-6 gap-4">
-        <button @click="goBack" class="rounded-full hover:bg-gray-200 flex items-center justify-center">
-           <ArrowLeftIcon class="h-6 w-6 text-gray-700" />
-        </button>
-        <div class="flex items-center bg-[#E3DDDDAB] rounded-lg shadow-sm flex-1 max-w-md">
-          <MagnifyingGlassIcon class="h-5 w-5 ml-3 text-gray-400" />
-          <input type="text" placeholder="Type in to Search" class="flex-1 bg-transparent outline-none p-2" />
-        </div>
+       <BackButton @click="goBack" />
+          <SearchInput 
+          placeholder="Type in to Search"
+          class="flex-1 max-w-md"
+          v-model="searchQuery"
+        />
          <NuxtLink to="/customers/add" class="ml-auto">
         <button class="bg-blue-400 text-white px-4 py-2 rounded hover:bg-blue-500 mt-25 ">ADD</button>
         </NuxtLink>
       </div>
 
       <div class="space-y-4">
-        <div class="flex px-4 py-5 bg-[#E8DED0] rounded-lg shadow-sm text-sm font-semibold text-black-600">
-          <div class="w-1/12">ID</div>
-          <div class="w-3/12">NAME</div>
-          <div class="w-2/12">TEL</div>
-          <div class="w-3/12">EMAIL</div>
-          <div class="w-3/12"></div> </div>
+      <CustomerListHeader />
 
         <div v-for="customer in customers" :key="customer.id" 
              class="flex items-center p-4 py-2 bg-[#f5efe4] rounded-lg shadow-sm border border-gray-300">
           <div class="w-1/12 text-blue-500 font-bold">{{ customer.id }}</div>
-          <div class="w-3/12">{{ customer.firstName }} {{ customer.lastName }}</div>
+          <div class="w-3/12">{{ customer.firstname }} {{ customer.lastname }}</div>
           <div class="w-2/12">{{ customer.phone }}</div>
           <div class="w-3/12">{{ customer.email }}</div>
 
@@ -50,20 +41,58 @@
 
 
 <script setup lang="ts">
+import { ref, computed, onMounted } from 'vue';
 import { useRouter } from 'vue-router';
 import { useCustomerStore } from '~/stores/customer'
-import { ArrowLeftIcon, MagnifyingGlassIcon,} from '@heroicons/vue/24/outline'
+import BackButton from '~/components/basecustomer/BackButton.vue'
+import SearchInput from '~/components/basecustomer/SearchInput.vue'
+import CustomerListHeader from '~/components/basecustomer/CustomerListHeader.vue'
 
 const router = useRouter();
-const { customers } = useCustomerStore(); 
+const customerStore = useCustomerStore()
+const customers = computed(() => {
+  let filteredCustomers = [...customerStore.customers];
+  if (searchQuery.value) {
+    const lowerCaseQuery = searchQuery.value.toLowerCase();
+    
+    filteredCustomers = filteredCustomers.filter(customer => {
+      const firstnameMatch = customer.firstname.toLowerCase().includes(lowerCaseQuery)
+      const lastnameMatch = customer.lastname.toLowerCase().includes(lowerCaseQuery)
+      const emailMatch = customer.email.toLowerCase().includes(lowerCaseQuery)
+      const phoneMatch = customer.phone.toLowerCase().includes(lowerCaseQuery)
+      
+      return firstnameMatch || lastnameMatch || emailMatch || phoneMatch
+    })
+  }
+  return filteredCustomers.sort((a, b) => a.id - b.id);
+});
+const searchQuery = ref('');
+
+async function loadCustomers() {
+  try {
+    await customerStore.fetchCustomersFromAPI()
+  } catch (error) {
+    console.error('Failed to load customers:', error) 
+  }
+}
+
+onMounted(async () => {
+  
+  if (customers.value.length === 0) {
+    console.log('Store is empty, fetching from API...')
+    await loadCustomers()
+  } else {
+    console.log('Using existing (updated) data from Pinia store.')
+  }
+})
+function goBack() {
+  router.back();
+}
 
 definePageMeta({
   layout: 'default' 
 })
 
-function goBack() {
-  router.back();
-}
 </script>
 
 <style scoped>

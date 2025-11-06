@@ -1,7 +1,7 @@
 <template>
   <label class="flex items-center space-x-2 cursor-pointer select-none">
     <input
-      id="acceptRule"
+      :id="id"
       type="checkbox"
       class="appearance-none w-4 h-4 border border-gray-400 rounded-sm checked:bg-blue-500 checked:border-blue-500 focus:ring-2 focus:ring-blue-300"
       v-model="checked"
@@ -14,6 +14,7 @@
 const props = defineProps<{
   modelValue: boolean
   label?: string
+  id: string
 }>()
 
 const emit = defineEmits(['update:modelValue'])
