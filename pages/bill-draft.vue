@@ -1,5 +1,6 @@
 <template>
-  <Buttonback    @click="gotoAddbill" />
+  ทำไอดีหน้าดราฟแต่ละหน้าที่เพิ่ม
+  <Buttonback @click="gotoAddbill" />
   <div class="w-full max-w-2xl bg-[#F4EFEF] mx-auto p-6 rounded-lg shadow-md">
     <h1 class="text-2xl font-bold mb-2">Draft</h1>
     <hr class="border-[#0000003B]" />
@@ -32,32 +33,49 @@
         />
         </div>
         <div>
-          <label for="id" class="block text-m font-sarabun mb-1">Customer</label>
-          <select class="w-full px-3 py-2 border border-black/30 rounded text-black">
-          <option value="">-- Select --</option>
-          <option value="customer1">Customer 1</option>
-          <option value="customer2">Customer 2</option>
-        </select>
+          <label for="id" class="block text-m font-sarabun mb-1">Payment</label>
+          <select
+      v-model="selectedCustomerId"
+      class="w-full p-2 border rounded-md  border-gray-300"
+    >
+      <option disabled value="">-- Select Payment --</option>
+      <option
+        v-for="customer in customers"
+        :key="customer.id"
+        :value="customer.id"
+      >
+        {{ customer.firstName }} {{ customer.lastName }} - {{ customer.email }}
+      </option>
+    </select>
         </div>
       </div>
       <div class="grid grid-cols-2 mt-3 gap-10">
+    
         <div>
           <label for="id" class="block text-m font-sarabun mb-1">Date</label>
           <input
-          id="id"
-          type="text"
-          placeholder="Amount"
+          id="date"
+          type="date"
           class="px-3 py-2 border border-black/30 rounded placeholder-gray-400 text-black w-full"
         />
         </div>
-        <div>
-          <label for="id" class="block text-m font-sarabun mb-1">Payment</label>
-          <select class="w-full px-3 py-2 border border-black/30 rounded text-black">
-          <option value="">-- Select Payment --</option>
-          <option value="customer1">Customer 1</option>
-          <option value="customer2">Customer 2</option>
-        </select>
-        </div>
+
+        <div class="mt-4">
+      <label class="block text-m font-sarabun mb-1">Customer</label>
+      <select
+      v-model="selectedCustomerId"
+      class="w-full p-2 border rounded-md  border-gray-300"
+    >
+      <option disabled value="">-- Select Customer --</option>
+      <option
+        v-for="customer in customers"
+        :key="customer.id"
+        :value="customer.id"
+      >
+        {{ customer.firstName }} {{ customer.lastName }} - {{ customer.email }}
+      </option>
+    </select>
+    </div>
       </div>
     </div>
 
@@ -74,10 +92,13 @@
 
         <!--button-->
         <div class="flex justify-between items-center mt-5">
-            <button  class="bg-[#adadad] text-grey px-6 py-2 rounded-md">Delete</button>
             <div class="flex gap-4">
-                <button @click="cancelDraft" class="bg-[#e7eaee] px-4 py-2 rounded">Cancel</button>
-                <button @click="createBill" class="bg-[#519bdd] hover:bg-blue-600 text-white px-12 py-2 rounded">Save</button>
+              <button  class="bg-[#FF0105] text-white px-4 py-2 rounded">Delete</button>
+              <button  class="bg-[#519BDD] text-white px-6 py-2 rounded-md">Save Draft</button>
+            </div>
+            <div class="flex gap-4">
+                <button @click="cancelDraft" class="bg-[#e7eaee] text-[#64748b] px-4 py-2 rounded">Cancel</button>
+                <button @click="createBill" class="bg-[#22c55e] hover:bg-blue-600 text-white px-12 py-2 rounded">Save</button>
             </div>
         </div>
     </div>
@@ -123,7 +144,23 @@ const cancelDraft = () => {
 const total = computed(() => {
   return items.value.reduce((sum, item) => sum + Number(item.total || 0), 0)
 })
+
+/////////////////
 const form = ref({
     customer:''
 })
+////////////////////////
+const customers = ref([
+  { id: 1, firstName: 'สมชาย', lastName: 'ใจดี', phone: '0812345678', email: 'somchai@example.com' },
+  { id: 2, firstName: 'พอฤทัย', lastName: 'กิติคํา', phone: '0812345679', email: 'poruthai@example.com' },
+  { id: 3, firstName: 'วรัญญา', lastName: 'ทองดี', phone: '0812345680', email: 'waranya@example.com' },
+])
+
+// state สำหรับเก็บลูกค้าที่ถูกเลือก
+const selectedCustomerId = ref('')
+
+// หาวัตถุ customer ที่ตรงกับ id ที่เลือก
+const selectedCustomer = computed(() =>
+  customers.value.find(c => c.id === Number(selectedCustomerId.value))
+)
 </script>

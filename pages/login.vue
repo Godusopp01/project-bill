@@ -69,7 +69,6 @@ const handleLogin = async () => {
   const success = await login({
     email: email.value,
     password: password.value,
-    stayLoggedIn: stayLoggedIn.value
   })
   if (success) navigateTo('/dashboard')
 }
