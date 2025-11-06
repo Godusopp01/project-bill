@@ -64,7 +64,7 @@ const customers = computed(() => {
       return firstnameMatch || lastnameMatch || emailMatch || phoneMatch
     })
   }
-  return filteredCustomers.sort((a, b) => b.id - a.id);
+  return filteredCustomers.sort((a, b) => a.id - b.id);
 });
 const searchQuery = ref('');
 
