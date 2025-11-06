@@ -52,13 +52,13 @@ export const useCustomerStore = defineStore('customer', {
         console.warn('Skipping fetchCustomers on server (plugin uses localStorage).')
         return
       }
-      const myUserIdString = localStorage.getItem('user_id') 
+      /*const myUserIdString = localStorage.getItem('user_id') 
       if (!myUserIdString) {
         console.warn('Cannot filter customers: No "user_id" in localStorage.')
         this.customers = []
         return 
       }
-      const myUserId = parseInt(myUserIdString, 10)
+      const myUserId = parseInt(myUserIdString, 10) */
 
       const token = localStorage.getItem('access_token')
       if (!token) {
@@ -77,13 +77,15 @@ export const useCustomerStore = defineStore('customer', {
         })
 
         const allCustomers = response.data.data || []
-        const myCustomers = allCustomers.filter(customer => {
+        /*const myCustomers = allCustomers.filter(customer => {
           return customer.create_by === myUserId
-        })
+        })*/
 
-        console.log(`Loaded ${allCustomers.length} total, Filtered to ${myCustomers.length} for user ${myUserId}`)
+       // console.log(`Loaded ${allCustomers.length} total, Filtered to ${myCustomers.length} for user ${myUserId}`)
+       console.log(`Loaded ${allCustomers.length} total customers.`)
         
-        this.customers = myCustomers
+        //this.customers = myCustomers
+        this.customers = allCustomers
         
       } catch (err: any) { 
         console.error('Fetch customers failed:', err.response?.data || err.message)
