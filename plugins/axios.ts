@@ -10,7 +10,8 @@ export default defineNuxtPlugin(() => {
   })
 
   instance.interceptors.request.use((request: InternalAxiosRequestConfig) => {
-    const token = localStorage.getItem('access_token') 
+    // Read token from Nuxt cookie (same name used in the auth store)
+    const token = useCookie('token')?.value as string | undefined
     if (token && request.headers) {
       request.headers.Authorization = `Bearer ${token}`
     }

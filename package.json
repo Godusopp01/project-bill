@@ -16,6 +16,7 @@
     "@vuepic/vue-datepicker": "^11.0.3",
     "axios": "^1.13.1",
     "chart.js": "^4.5.1",
+    "dayjs": "^1.11.19",
     "izitoast": "^1.4.0",
     "lightningcss": "^1.30.2",
     "nuxt": "^4.1.3",
