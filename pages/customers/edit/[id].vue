@@ -3,16 +3,17 @@
     
     
     <main class="flex-1 p-4 sm:p-8 overflow-y-auto">
-      <button @click="goBack" class="p-2 rounded-full hover:bg-gray-100 mb-6">
-        <ArrowLeftIcon class="h-6 w-6 text-gray-700" />
-      </button>
+     <BackButton @click="goBack" />
 
-      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch min-h-full">
+
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
         
         <div class="lg:col-span-2">
         <CustomerForm
   :initialData="customerToEdit"
   submit-button-text="Save"
+  :showPayment="true"  
+  :paymentOptions="paymentOptions" 
   @submit="handleSave"
   @cancel="goBack"
 >
@@ -25,42 +26,19 @@
 </CustomerForm>
         </div>
 
-        <div class="lg:col-span-1 h-full">
+       <div class="lg:col-span-1 h-full">
           <div class="bg-white p-6 rounded-xl shadow-lg h-full ">
             <h2 class="text-lg font-bold text-gray-800 mb-4 ">Related Bill</h2>
             
             <div class="space-y-4">
-              <div class="bg-white p-4 rounded-lg shadow-md flex items-center gap-4">
-                <span class="h-3 w-3 bg-red-500 rounded-full flex-shrink-0"></span>
-                <div class="flex-grow">
-                  <p class="font-semibold text-gray-800">Car</p>
-                  <p class="text-xs text-gray-500">Due Oct 02</p>
-                </div>
-                <p class="font-semibold text-gray-700">THB 1,452</p>
-                <button class="px-4 py-1 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300">VIEW</button>
-              </div>
-
-              <div class="bg-white p-4 rounded-lg shadow-md flex items-center gap-4">
-                <span class="h-3 w-3 bg-green-500 rounded-full flex-shrink-0"></span>
-                <div class="flex-grow">
-                  <p class="font-semibold text-gray-800">Car</p>
-                  <p class="text-xs text-gray-500">Due May 02</p>
-                </div>
-                <p class="font-semibold text-gray-700">THB 1,452</p>
-                <button class="px-4 py-1 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300">VIEW</button>
-              </div>
-
-              <div class="bg-white p-4 rounded-lg shadow-md flex items-center gap-4">
-                <span class="h-3 w-3 bg-yellow-500 rounded-full flex-shrink-0"></span>
-                <div class="flex-grow">
-                  <p class="font-semibold text-gray-800">Car</p>
-                  <p class="text-xs text-gray-500">Due Sep 02</p>
-                </div>
-                <p class="font-semibold text-gray-700">THB 1,452</p>
-                <button class="px-4 py-1 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300">VIEW</button>
-              </div>
+              <BillItem 
+                v-for="item in customers_user" 
+                :key="item.id"         
+                :item="item"           
+                @view-detail="viewDetail" 
+              />
             </div>
-          </div>
+            </div>
         </div>
         
       </div>
@@ -69,10 +47,11 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { ref, computed, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import CustomerForm from '~/components/Form.Customer/CustomerForm.vue'
-import { ArrowLeftIcon } from '@heroicons/vue/24/outline'
+import BackButton from '~/components/basecustomer/BackButton.vue'
+import BillItem from '~/components/Form.Customer/BillItem.vue'
 import { useCustomerStore } from '~/stores/customer'
 import { storeToRefs } from 'pinia'
 
@@ -82,21 +61,96 @@ const route = useRoute()
 
 const customerStore = useCustomerStore()
 const { customers } = storeToRefs(customerStore)
-const { updateCustomer } = customerStore
 
+
+interface PaymentOption {
+  id: number | string;
+  label: string;
+  iconUrl: string;
+}
+
+const paymentOptions: PaymentOption[] = [
+  { id: 1, label: "QR Payment", iconUrl: "/imgPayment.png" },
+  { id: 2, label: "Master Card", iconUrl: "/MasterCard.png" },
+];
+
+type CustomerUser = {
+  id: number 
+  category: string
+  dueDate: string
+  price: string
+  statusColor: string
+}
+
+const customers_user = ref<CustomerUser[]>([ 
+  {
+    id: 1, 
+    category: 'Car',
+    dueDate: 'Oct 02',
+    price: 'THB 1,452',
+    statusColor: 'bg-red-500'
+  },
+  {
+    id: 2, 
+    category: 'Car',
+    dueDate: 'May 02',
+    price: 'THB 1,452',
+    statusColor: 'bg-green-500'
+  },
+  {
+    id: 3, 
+    category: 'Car',
+    dueDate: 'Sep 02',
+    price: 'THB 1,452',
+    statusColor: 'bg-yellow-500'
+  }
+])
+
+const viewDetail = (item: CustomerUser) => {
+  console.log('View detail (from BillItem component):', item)
+}
 
 const customerToEdit = computed(() => {
-  const customerId = route.params.id as string
-  return customers.value.find(customer => customer.id === customerId)
+  const id = Number(route.params.id)
+  return customers.value.find(c => c.id === id) || {}
 })
 
 
-function handleSave(updatedData: any) {
-  updateCustomer(updatedData)
-  goBack()
+
+async function handleSave(formData: any) {
+  try {
+    const currentCustomerId = Number(route.params.id)
+    if (!currentCustomerId) {
+      console.error('Cannot update: Customer ID is missing from route.')
+      return
+    }
+    const dataToSave: any = {
+      ...customerToEdit.value, 
+      ...formData,            
+      id: currentCustomerId,
+      bank: formData.paymentMethod?.label || '', 
+      payment: ''                                
+    }
+    delete dataToSave.paymentMethod;
+
+    console.log('Final complete data being sent:', dataToSave);
+    
+    await customerStore.updateCustomerToAPI(dataToSave)
+    
+    router.push('/customers')
+
+  } catch (err) {
+    console.error('Update failed (in handleSave):', err)
+  }
 }
 
 function goBack() {
   router.back()
 }
+
+onMounted(async () => {
+  if (customers.value.length === 0) {
+    await customerStore.fetchCustomersFromAPI()
+  }
+})
 </script>
