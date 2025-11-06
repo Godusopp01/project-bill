@@ -10,7 +10,7 @@
           id="username"
           label="USERNAME"
           type="text"
-          v-model="username"
+          v-model.trim="username"
           :error="errors.username"
           @input="clearError('username')"
         />
@@ -40,11 +40,12 @@
         />
         
         <div class="flex items-center justify-between text-sm">
-          <CheckboxAcceptRules v-model="acceptRules" label="ACCEPT RULES" @change="clearError('acceptRules')" />
+          <CheckboxAcceptRules id="acceptRule" v-model="acceptRules" label="ACCEPT RULES" @change="clearError('acceptRules')" />
         </div>
         
         <div class="flex flex-col items-center justify-center ">
           <button
+            id="register"
             type="submit"
             :disabled="isLoading"
             class="w-[90px] h-[40px] bg-[#4a90e2] text-black font-InriaSans rounded-md hover:bg-[#3b7bc4] transition disabled:opacity-50"
