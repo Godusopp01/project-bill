@@ -31,7 +31,22 @@ export function useAuth() {
     errors.value = { username: '', email: '', password: '', confirmpassword: '', acceptRules: '' }
     let valid = true
 
-    if (!form.username) { errors.value.username = 'Please enter your username.'; valid = false }
+    if (!form.username) {
+      errors.value.username = 'Please enter your username.'
+      valid = false
+    } else {
+      form.username = form.username.trim()
+
+      if (/\s/.test(form.username)) {
+        errors.value.username = 'Username cannot contain spaces.'
+        valid = false
+      }
+      else if (!/^(?=.*[A-Za-z])[A-Za-z0-9]+$/.test(form.username)) {
+        errors.value.username = 'Username must be in English letters and cannot be numbers only.'
+        valid = false
+      }
+    }
+    
     if (!form.email) { errors.value.email = 'Please enter your email.'; valid = false }
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) { errors.value.email = 'Invalid email format.'; valid = false }
 

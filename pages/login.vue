@@ -23,15 +23,16 @@
         />
 
         <div class="flex items-center justify-between text-sm">
-          <CheckboxStayLogged v-model="stayLoggedIn" label="Stay logged in" />
+          <CheckboxStayLogged id="staylogin" v-model="stayLoggedIn" label="Stay logged in" />
           <div>
             WANNA SIGN UP?
-            <NuxtLink to="/register" class="text-green-600 font-semibold">CLICK HERE</NuxtLink>
+            <NuxtLink to="/register" id="gotoSignup" class="text-green-600 font-semibold">CLICK HERE</NuxtLink>
           </div>
         </div>
 
         <div class="flex flex-col items-center justify-center">
           <button
+            id="login"
             type="submit"
             :disabled="isLoading"
             class="w-[100px] h-[40px] bg-[#4a90e2] text-black font-InriaSans rounded-md hover:bg-[#3b7bc4] transition disabled:opacity-50"
