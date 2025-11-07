@@ -31,7 +31,22 @@ export function useAuth() {
     errors.value = { username: '', email: '', password: '', confirmpassword: '', acceptRules: '' }
     let valid = true
 
-    if (!form.username) { errors.value.username = 'Please enter your username.'; valid = false }
+    if (!form.username) {
+      errors.value.username = 'Please enter your username.'
+      valid = false
+    } else {
+      form.username = form.username.trim()
+
+      if (/\s/.test(form.username)) {
+        errors.value.username = 'Username cannot contain spaces.'
+        valid = false
+      }
+      else if (!/^(?=.*[A-Za-z])[A-Za-z0-9]+$/.test(form.username)) {
+        errors.value.username = 'Username must be in English letters and cannot be numbers only.'
+        valid = false
+      }
+    }
+    
     if (!form.email) { errors.value.email = 'Please enter your email.'; valid = false }
     else if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(form.email)) { errors.value.email = 'Invalid email format.'; valid = false }
 
@@ -85,7 +100,7 @@ export function useAuth() {
       isLoading.value = false
     }
   }
-//////////////////////////
+
   const validateLogin = (form: { email: string; password: string }) => {
     errors.value.email = ''
     errors.value.password = ''
@@ -110,7 +125,7 @@ export function useAuth() {
     return valid
   }
 
-  const login = async (form: { email: string; password: string; stayLoggedIn: boolean }) => {
+  const login = async (form: { email: string; password: string;}) => {
     await initToast()
     if (!validateLogin(form)) return false
 
@@ -125,9 +140,19 @@ export function useAuth() {
       if (res.data?.access_token) {
         const token = res.data.access_token
         const userData =res.data.user
-        if (form.stayLoggedIn) localStorage.setItem('authToken', token)
-        else sessionStorage.setItem('authToken', token)
+        localStorage.setItem('access_token', token)
+        user.value = res.data.user || null
+        // Store token in sessionStorage
+        sessionStorage.setItem('authToken', token)
         
+        const tokenCookie = useCookie('token', {
+          maxAge: 60 * 60 * 24 * 7, // 7 days
+          httpOnly: false,
+          secure: true,
+          sameSite: 'strict'
+        })
+        tokenCookie.value = token
+
         user.value = res.data.user || null
         localStorage.setItem('user', JSON.stringify(userData))
         user.value = userData
