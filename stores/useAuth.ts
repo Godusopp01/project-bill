@@ -139,7 +139,7 @@ export function useAuth() {
 
       if (res.data?.access_token) {
         const token = res.data.access_token
-        
+        const userData =res.data.user
         localStorage.setItem('access_token', token)
         user.value = res.data.user || null
         // Store token in sessionStorage
@@ -156,7 +156,8 @@ export function useAuth() {
         tokenCookie.value = token
 
         user.value = res.data.user || null
-
+        localStorage.setItem('user', JSON.stringify(userData))
+        user.value = userData
         iziToast.success({ title: 'Login Successful', message: 'Welcome back!', position: 'topRight' })
         return true
       } else {
@@ -171,5 +172,27 @@ export function useAuth() {
     }
   }
 
-  return { user, isLoading, errors, register, login }
+  if (process.client) {
+    const storedUser = localStorage.getItem('user') || sessionStorage.getItem('user')
+    if (storedUser) {
+      user.value = JSON.parse(storedUser)
+    }
+  }
+
+  const logout = async () => {
+    user.value = null
+    localStorage.removeItem('authToken')
+    localStorage.removeItem('user')
+    sessionStorage.removeItem('authToken')
+    sessionStorage.removeItem('user')
+
+    await initToast()
+    iziToast.success({
+      title: 'Logged out',
+      message: 'You have been logged out successfully.',
+      position: 'topRight'
+    })
+  }
+
+  return { user, isLoading, errors, register, login,logout }
 }

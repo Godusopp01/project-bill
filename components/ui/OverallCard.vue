@@ -4,7 +4,8 @@
       <h3 class="text-[#71717A] text-xs">{{ title }}</h3>
       <div class="flex items-end justify-between mt-1">
         <p class="text-xl font-bold text-[#18181B]">{{ value }} Bath</p>
-        <div class="text-right text-xs text-green-500 font-semibold">
+        
+        <div v-if="percent" class="text-right text-xs text-green-500 font-semibold">
           +{{ percent }}% 
         </div>
       </div>

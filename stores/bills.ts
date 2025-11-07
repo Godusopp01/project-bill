@@ -13,20 +13,28 @@ export const useBillsStore = defineStore("Bills",{
         },
     }),
     actions:{
-        async fetchBillById(id:number){
+        async fetchBillById(id:number): Promise<Bill | null>{
             try{
-                const res = await axios.get(this.url.bill_id.replace(":id",String(id)))
-                if(res.status ==200){
-                    const data:BillResponse =res.data
+                const token =localStorage.getItem("authToken") ||  sessionStorage.getItem("authToken");
+
+                if (!token) throw new Error("ไม่มีสิทธ์การเข้าถึง กำลังเปลี่ยนไปหน้า Login")
+
+                const res = await axios.get(this.url.bill_id.replace(":id",String(id)),{
+                    headers:{
+                        Authorization:`Bearer ${token}`
+                    },
+                })
+                if(res.status == 200){
+                    const data:Bill =res.data
                     return data
                 }else{
-                    return false
+                    return null
                 }
-            }catch (erorr:any){
-                if(erorr.response&&erorr.response.status == 401){
+            }catch (error:any){
+                if(error.response?.status ==401){
                     window.open("/login","_self")
                 }else{
-                    console.error("เกิดข้อผิดพลาดในการโหลดข้อมูล",erorr)
+                    console.error("เกิดข้อผิดพลาดในการโหลดข้อมูล",error)
                 }
                 return null
             }
@@ -142,7 +150,7 @@ export const useBillsStore = defineStore("Bills",{
             }
             return null;
         },
-        async Bill_Delte(id:number){
+        async Bill_Delete(id:number){
             try{
                 const token =localStorage.getItem("authToken") ||  sessionStorage.getItem("authToken");
 
@@ -152,9 +160,11 @@ export const useBillsStore = defineStore("Bills",{
                         "Content-Type": "application/json",
                         Authorization: `Bearer ${token}`,
                     },})
-                if(res.status === 200){
+                if(res.status === 200 || res.status === 201 || res.status === 204){
                     return true
 
+                }else{
+                    return false
                 }
             }catch(error:any){
             if (error.response?.status === 401) {
