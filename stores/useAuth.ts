@@ -1,4 +1,7 @@
 import { ref } from 'vue'
+import { useRouter } from 'vue-router'
+
+const router = useRouter()
 
 export function useAuth() {
   const user = ref<any>(null)
@@ -125,7 +128,7 @@ export function useAuth() {
     return valid
   }
 
-  const login = async (form: { email: string; password: string;}) => {
+  const login = async (form: { email: string; password: string; stayLogin?:boolean}) => {
     await initToast()
     if (!validateLogin(form)) return false
 
@@ -134,17 +137,21 @@ export function useAuth() {
       const { $axios } = useNuxtApp()
       const res = await $axios.post('/auth/login', {
         email: form.email,
-        password: form.password
+        password: form.password,
+        stayLogin: form.stayLogin
       })
 
+      //Edit here if login success save token by staylogin butt
       if (res.data?.access_token) {
         const token = res.data.access_token
-        
-        localStorage.setItem('access_token', token)
         user.value = res.data.user || null
+
+        if (form.stayLogin) {
+          localStorage.setItem('access_token', token)
+        } else {
         // Store token in sessionStorage
         sessionStorage.setItem('authToken', token)
-        
+        }
         const tokenCookie = useCookie('token', {
           maxAge: 60 * 60 * 24 * 7, // 7 days
           httpOnly: false,
@@ -152,8 +159,6 @@ export function useAuth() {
           sameSite: 'strict'
         })
         tokenCookie.value = token
-
-        user.value = res.data.user || null
 
         iziToast.success({ title: 'Login Successful', message: 'Welcome back!', position: 'topRight' })
         return true
