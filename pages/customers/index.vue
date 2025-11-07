@@ -9,7 +9,7 @@
           v-model="searchQuery"
         />
          <NuxtLink to="/customers/add" class="ml-auto">
-        <button class="bg-blue-400 text-white px-4 py-2 rounded hover:bg-blue-500 mt-25 ">ADD</button>
+        <button id="add-button" class="bg-blue-400 text-white px-4 py-2 rounded hover:bg-blue-500 mt-25 ">ADD</button>
         </NuxtLink>
       </div>
 
@@ -26,7 +26,7 @@
           <div class="w-3/12 flex justify-center items-center gap-3">
 
             <NuxtLink :to="`/customers/edit/${customer.id}`">
-            <button class="bg-gray-400 text-black-500 px-4 py-1 rounded-md text-sm font-medium hover:bg-gray-300">
+            <button id="detail-button" class="bg-gray-400 text-black-500 px-4 py-1 rounded-md text-sm font-medium hover:bg-gray-300">
               Detail
             </button>
             </NuxtLink>

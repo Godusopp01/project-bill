@@ -144,14 +144,16 @@ export function useAuth() {
       //Edit here if login success save token by staylogin butt
       if (res.data?.access_token) {
         const token = res.data.access_token
-        user.value = res.data.user || null
+        const userData =res.data.user
 
         if (form.stayLogin) {
           localStorage.setItem('access_token', token)
+          localStorage.setItem('user', JSON.stringify(userData))
         } else {
-        // Store token in sessionStorage
-        sessionStorage.setItem('authToken', token)
+          sessionStorage.setItem('authToken', token)
+          sessionStorage.setItem('user', JSON.stringify(userData))
         }
+        
         const tokenCookie = useCookie('token', {
           maxAge: 60 * 60 * 24 * 7, // 7 days
           httpOnly: false,
@@ -159,6 +161,10 @@ export function useAuth() {
           sameSite: 'strict'
         })
         tokenCookie.value = token
+
+        user.value = res.data.user || null
+        localStorage.setItem('user', JSON.stringify(userData))
+        user.value = userData
 
         iziToast.success({ title: 'Login Successful', message: 'Welcome back!', position: 'topRight' })
         return true
@@ -174,5 +180,27 @@ export function useAuth() {
     }
   }
 
-  return { user, isLoading, errors, register, login }
+  if (process.client) {
+    const storedUser = localStorage.getItem('user') || sessionStorage.getItem('user')
+    if (storedUser) {
+      user.value = JSON.parse(storedUser)
+    }
+  }
+
+  const logout = async () => {
+    user.value = null
+    localStorage.removeItem('authToken')
+    localStorage.removeItem('user')
+    sessionStorage.removeItem('authToken')
+    sessionStorage.removeItem('user')
+
+    await initToast()
+    iziToast.success({
+      title: 'Logged out',
+      message: 'You have been logged out successfully.',
+      position: 'topRight'
+    })
+  }
+
+  return { user, isLoading, errors, register, login,logout }
 }

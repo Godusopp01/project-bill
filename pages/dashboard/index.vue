@@ -11,17 +11,19 @@
       <div > 
         <div class="flex justify-between items-center">
           <SearchInput
+            id="SearchInput"
             placeholder="Type in to Search"
               v-model="searchInput"
               :items="bills"
               :getLabel="(b) => `${b.name} - THB ${b.amount} - ${formatDisplayDate(b.duedate)}`"
               @select="handleBillSelect"
               @clear="handleClearSearch"
+              @input="(value) => searchInput = value"
             />
           <div class="flex items-center gap-16 p-2">
             <div class="flex gap-3 items-center">
-              <div class="rounded-full bg-[#D9D9D9] w-10 h-10"></div>
-              <h1 class="font-medium">USER</h1>
+              
+              <h1 class="font-medium">{{ username || "User"}}</h1>
             </div>
             <button
               @click="Logout"
@@ -37,16 +39,18 @@
           <div class="flex-1 w-full">
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <OverallCard
-                title="All Bills"
+                id="AllBills"
+                title="AllBillsCard"
                 :value="stats.total"
-                :percent="stats.totalPercent"
               />
               <OverallCard
-                title="Paid"
+                id="Paid"
+                title="PaidCard"
                 :value="stats.paid"
                 :percent="stats.totalPercent"
               />
               <OverallCard
+                id="PendingCard"
                 title="PENDING"
                 :value="(totalAmount - paidAmount).toLocaleString()"
                 :percent="100 - stats.totalPercent"
@@ -54,18 +58,21 @@
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
               <SummaryCard
+                id="SummaryCard_PAID"
                 title="PAID"
                 :count="Summary.count.Paid"
                 color="#22c55e"
                 @click="handleAllBillPAID"
               />
               <SummaryCard
+              id="SummaryCard_LATED"
                 title="LATED"
                 :count="Summary.count.Late"
                 color="#FF0105"
                 @click="handleAllBillLATED"
               />
               <SummaryCard
+              id="SummaryCard_Pending"
                 title="PENDING"
                 :count="Summary.count.Pending"
                 color="#E5C02F"
@@ -94,6 +101,7 @@
             <button
               v-for="tab in tabs"
               :key="tab"
+              :id="`tab-${tab}`"
               @click="setActiveTab(tab)"
               class="pb-2 font-medium text-black max-w-40 flex-1 text-center px-1 flex justify-center gap-2 items-center md:whitespace-nowrap"
               :class="[
@@ -201,7 +209,8 @@
   import { useBillsStore } from "~/stores/bills";
   defineEmits(['add'])
   import dayjs from 'dayjs'
-  import type { Bill, BillResponse } from "~/types/bill";
+  import type { Bill, BillResponse,BillUI } from "~/types/bill";
+  import { useAuth } from '~/stores/useAuth'
 
   type TabType = "All BILL" | "Paid" | "Pending" | "Late";
   const router = useRouter()
@@ -213,28 +222,38 @@
   const searchInput = ref('')
   const billsStore =useBillsStore()
   let Databills =ref<Bill[]>([])
+  const {user,logout} =useAuth()
+  const username = computed(() => user.value?.username)
+  let searchTimeout: ReturnType<typeof setTimeout> | null = null
+  
   const getDataBills =async()=>{
-    // loading 
-
     const res =await billsStore.getAllBills({
       page:1,
-      limit: 999,
+      findAll:true
     })
-    if(res){
-      bills.value = res.bill.map((item) => ({
-        id: item.id,
-        name: item.title, 
-        amount: Number(item.amount),
-        duedate: item.created_at 
-          ? dayjs(item.created_at).format("YYYY-MM-DD") 
-          : dayjs().format("YYYY-MM-DD"),
-        status: item.status === "รอดำเนินการ" ? "Pending" :
-                item.status === "ผ่าน" ? "Paid" :
-                item.status === "เลยกำหนด" ? "Late" : "Pending"
+    if(res  && Array.isArray(res)){
+      const allowedStatuses = ["จ่ายแล้ว", "รอดำเนินการ", "จ่ายล่าช้า"];
+
+      bills.value = res
+        .filter(item => allowedStatuses.includes(item.status))
+        .map(item =>({
+            id: item.id,
+            name: item.title,
+            amount: Number(item.amount),
+            duedate: item.created_at
+              ? dayjs(item.created_at).format("YYYY-MM-DD")
+              : dayjs().format("YYYY-MM-DD"),
+            status:
+              item.status === "รอดำเนินการ"
+                ? "Pending"
+                : item.status === "จ่ายแล้ว"
+                ? "Paid"
+                : item.status === "จ่ายล่าช้า"
+                ? "Late"
+                : "Pending",
       }))
-      setTimeout(() => {
-        // loading
-      }, 1500);
+    }else{
+      bills.value =[]   
     }
   }
   onMounted(async ()=>{
@@ -246,19 +265,13 @@
     mounted.value = true
   })
 
-  const bills = ref<{
-    id: number;
-    name: string;
-    amount: number;
-    duedate: string;
-    status: string;
-  }[]>([])
+  const bills = ref<BillUI[]>([])
 
 
   const filteredBills = computed(() => {
     let result = bills.value
     if (activeTab.value !== "All BILL") {
-        result = result.filter(b => b.status.toLowerCase() === activeTab.value.toLowerCase())
+        result = result.filter(b => b.status === activeTab.value)
       }
     if (searchQuery.value) {
         const q = searchQuery.value.toLowerCase().trim()
@@ -272,8 +285,8 @@
             !b.name.toLowerCase().startsWith(q) && 
             (
               b.name.toLowerCase().includes(q) ||
-              b.amount.toString().includes(q) ||
-              formatDisplayDate(b.duedate).toLowerCase().includes(q)
+              b.amount.toString().includes(q) 
+
             )
         )
         result = [...prefixMatches, ...containsMatches]
@@ -346,12 +359,28 @@
     }
   }
 
-  const tabCounts = computed<Record<TabType, number>>(() => ({
-    "All BILL": bills.value.length,
-    Paid: statusCount.value.Paid,
-    Pending: statusCount.value.Pending,
-    Late: statusCount.value.Late,
-  }))
+  const tabCounts = computed<Record<TabType, number>>(() => {
+    const filtered = filteredBills.value 
+
+    const counts = {
+      Paid: 0,
+      Pending: 0,
+      Late: 0,
+    }
+
+    filtered.forEach(b => {
+      if (b.status === 'Paid') counts.Paid++
+      else if (b.status === 'Pending') counts.Pending++
+      else if (b.status === 'Late') counts.Late++
+    })
+
+    return {
+      "All BILL": filtered.length,
+      Paid: counts.Paid,
+      Pending: counts.Pending,
+      Late: counts.Late,
+    }
+  })
 
   const setActiveTab = (tab: string) => {
     activeTab.value = tab;
@@ -376,10 +405,7 @@
     showLogout.value=true
   }
   const handleConfirm = () => { 
-
-    localStorage.removeItem('authToken')
-    sessionStorage.removeItem('authToken')
-    // อาจจะเคลียร์ ข้อมูล User ออกด้วย
+    logout()
     showLogout.value = false
     router.push('/login')
   }
@@ -393,11 +419,12 @@
     })
   })
 
-  const handleBillSelect = (bill: any) => {
-    searchQuery.value = bill.name
-    activeTab.value = bill.status as TabType
-    searchInput.value = bill.name
-  }
+const handleBillSelect = (bill: any) => {
+  searchInput.value = `${bill.name} - THB ${bill.amount} `
+  searchQuery.value = bill.name
+  activeTab.value = bill.status
+  currentPage.value = 1
+}
   const handleClearSearch = () => {
     searchQuery.value = ''     
     searchInput.value = ''     
@@ -424,4 +451,23 @@ watch([filteredBills], () => {
   currentPage.value = 1
 })
 
+watch(searchInput, (newVal) => {
+  const trimmed = newVal.trim()
+
+  if (searchTimeout) clearTimeout(searchTimeout)
+
+  if (trimmed.includes(' - THB ')) {
+    return 
+  }
+
+  if (!trimmed) {
+    searchQuery.value = ''
+    activeTab.value = 'All BILL'
+    return
+  }
+
+  searchTimeout = setTimeout(() => {
+    searchQuery.value = trimmed
+  }, 400)
+})
   </script>
