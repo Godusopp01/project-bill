@@ -12,8 +12,6 @@
         <CustomerForm
   :initialData="customerToEdit"
   submit-button-text="Save"
-  :showPayment="true"  
-  :paymentOptions="paymentOptions" 
   @submit="handleSave"
   @cancel="goBack"
 >
@@ -34,7 +32,8 @@
               <BillItem 
                 v-for="item in customers_user" 
                 :key="item.id"         
-                :item="item"           
+                :item="item"       
+                   
                 @view-detail="viewDetail" 
               />
             </div>
@@ -62,17 +61,6 @@ const route = useRoute()
 const customerStore = useCustomerStore()
 const { customers } = storeToRefs(customerStore)
 
-
-interface PaymentOption {
-  id: number | string;
-  label: string;
-  iconUrl: string;
-}
-
-const paymentOptions: PaymentOption[] = [
-  { id: 1, label: "QR Payment", iconUrl: "/imgPayment.png" },
-  { id: 2, label: "Master Card", iconUrl: "/MasterCard.png" },
-];
 
 type CustomerUser = {
   id: number 
