@@ -30,7 +30,7 @@
         v-model="form.email"
         id="email"
         label="Email"
-        type="email"
+        type="text"
         placeholder="Example@gmail.com"
         :error="errors.email"
       >
@@ -44,6 +44,7 @@
         label="Phone"
         type="tel"
         placeholder="08********"
+        @input="handlePhoneInput" 
         :error="errors.phone"
       >
         <template #leadingIcon>
@@ -61,51 +62,11 @@
       />
     </div>
 
-    <hr class="my-8" />
-
-    <h2 v-if="showPayment" class="text-lg font-semibold text-gray-800 mb-4">Payment</h2>
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" v-if="showPayment">
-      
-      <PaymentSelect
-        id="payment"
-        label="Bank"
-        placeholder="-- Select Bank --"
-        v-model="form.paymentMethod"
-        :options="dynamicPaymentOptions" 
-        :error="errors.paymentMethod"
-      />
-      
-      <BaseInput
-        v-model="form.account"
-        id="account"
-        label="Account"
-        placeholder="Number account"
-        :error="errors.account"
-      />
-    </div>
-
-    <div class="grid grid-cols-1 md:grid-cols-2 gap-6" v-else>
-      <BaseInput
-        v-model="form.bank"
-        id="bank"
-        label="Bank"
-        placeholder="Bank name"
-        :error="errors.bank"
-      />
-      <BaseInput
-        v-model="form.account"
-        id="account"
-        label="Account"
-        placeholder="Number account"
-        :error="errors.account"
-      />
-    </div>
-
     <div class="flex justify-end gap-4 mt-8 pt-6 border-t">
-      <BaseButton type="button" variant="secondary" @click="$emit('cancel')">
+      <BaseButton id = "cancle.button" type="button" variant="secondary" @click="$emit('cancel')">
         Cancel
       </BaseButton>
-      <BaseButton type="submit" variant="primary">
+      <BaseButton id = "button" type="submit" variant="primary">
         <CheckIcon class="h-5 w-5" />
         {{ submitButtonText }}
       </BaseButton>
@@ -119,7 +80,6 @@ import { EnvelopeIcon, DevicePhoneMobileIcon, CheckIcon } from '@heroicons/vue/2
 import BaseInput from '../basecustomer/Input.vue'
 import BaseTextarea from '../basecustomer/Textarea.vue'
 import BaseButton from '../basecustomer/Button.vue'
-import PaymentSelect from '../basecustomer/PaymentSelect.vue'
 
 interface PaymentOption {
   id: number | string
@@ -210,19 +170,50 @@ watch(() => props.initialData, (newData) => {
   deep: true 
 });
 
+function handlePhoneInput(event: Event) {
+  const input = event.target as HTMLInputElement
+  input.value = input.value.replace(/\D/g, '').slice(0, 10)
+  form.value.phone = input.value
+}
+
 function validateForm() {
   Object.keys(errors).forEach((key) => (errors[key] = ''))
   let isValid = true
   const requiredMessage = 'Don\'t correct'
 
-  if (!form.value.firstname.trim()) { errors.firstname = requiredMessage; isValid = false }
-  if (!form.value.lastname.trim()) { errors.lastname = requiredMessage; isValid = false }
-  if (!form.value.email.trim()) { errors.email = requiredMessage; isValid = false }
-  if (!form.value.phone.trim()) { errors.phone = requiredMessage; isValid = false }
+  const nameRegex = /^[a-zA-Z\u0E00-\u0E7F\s]+$/
+  const firstname = form.value.firstname.trim()
+  const lastname = form.value.lastname.trim()
+   if (!firstname) {
+    errors.firstname = requiredMessage
+    isValid = false
+  } else if (!nameRegex.test(firstname)) {
+    errors.firstname = 'กรุณากรอกชื่อด้วยตัวอักษรเท่านั้น'
+    isValid = false
+  }
+
+  if (!lastname) {
+    errors.lastname = requiredMessage
+    isValid = false
+  } else if (!nameRegex.test(lastname)) {
+    errors.lastname = 'กรุณากรอกนามสกุลด้วยตัวอักษรเท่านั้น'
+    isValid = false
+  }
+ const email = form.value.email.trim();
+const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+errors.email = '';
+
+if (!email) {
+  errors.email = requiredMessage;
+  isValid = false;
+} else if (!emailRegex.test(email)) {
+  errors.email = 'กรุณากรอกอีเมลให้ถูกต้อง';
+  isValid = false;
+}
+  const phone = form.value.phone.trim()
+  const phoneRegex = /^[0-9]{10}$/ 
+  if (!phoneRegex.test(phone)) {errors.phone = requiredMessage; isValid = false }
   if (!form.value.address.trim()) { errors.address = requiredMessage; isValid = false }
-  if (props.showPayment && !form.value.paymentMethod) { errors.paymentMethod = requiredMessage; isValid = false }
-  
-  if (!form.value.account.trim()) { errors.account = requiredMessage; isValid = false }
 
   return isValid
 }
