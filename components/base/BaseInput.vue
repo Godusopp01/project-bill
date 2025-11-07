@@ -20,7 +20,7 @@
 
     <div class="flex justify-between">
         <p
-            class="text-xs  min-h-[1.25rem] transition-all duration-200"
+            class="text-xs  min-h-5 transition-all duration-200"
             :class="error ? 'text-[#F68080D1] opacity-100' : 'opacity-0'"
             >
             {{ error || ' ' }}

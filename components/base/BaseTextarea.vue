@@ -3,8 +3,8 @@
     <label v-if="label" :for="id" class="mb-1 text-lg">{{ label }}</label>
     <textarea
       :id="id"
-      v-model="internalValue"
       :rows="rows"
+      :value="modelValue"
       :placeholder="placeholder"
       class="border p-2 rounded border-[#00000059]"
     ></textarea>
