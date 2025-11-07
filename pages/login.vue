@@ -13,7 +13,7 @@
           :error="errors.email"
           @input="clearError('email')"
         />
-        <BaseInputLogin
+        <BaseInputPass 
           id="password"
           label="PASSWORD"
           type="password"
@@ -51,6 +51,7 @@ import { navigateTo } from '#app'
 import CheckboxStayLogged from '~/components/common/CheckboxStayLogged.vue'
 import { useAuth } from '~/stores/useAuth'
 import BaseInputLogin from '~/components/common/BaseInputLogin.vue'
+import BaseInputPass from '~/components/base/BaseInputPass.vue'
 
 definePageMeta({
   layout: 'auth' 

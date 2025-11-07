@@ -22,7 +22,7 @@
           :error="errors.email"
           @input="clearError('email')"
         />
-        <BaseInputLogin
+        <BaseInputPass
           id="password"
           label="PASSWORD"
           type="password"
@@ -30,7 +30,7 @@
           :error="errors.password"
           @input="clearError('password')"
         />
-        <BaseInputLogin
+        <BaseInputPass
           id="confirmpassword"
           label="CONFIRM PASSWORD"
           type="password"

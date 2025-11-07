@@ -1,5 +1,5 @@
 <template>
-    <Buttonback @click="goToDashboard" />
+    <Buttonback @click="backbill" />
     <div class="w-full max-w-2xl bg-[#F4EFEF] mx-auto p-6 rounded-lg shadow-md">
         <h1 class="text-2xl font-bold mb-2">Draft</h1>
         <hr class="border-[#0000003B]" />
@@ -46,11 +46,12 @@ import BaseItem from '~/components/BaseAddbill/BaseItem.vue';
 import BaseButton from '~/components/BaseAddbill/BaseButton.vue';
 import BaseSelect from '~/components/base/BaseSelect.vue'
 import Buttonback from '~/components/base/Buttonback.vue';
+import addBill from './add-bill.vue';
 import { useRouter } from 'vue-router'
 
 const router = useRouter()
-function goToDashboard() {
-  router.push('/dashboard')  
+function backbill() {
+  router.push('/add-bill')  
 }
 
 interface Item {
