@@ -1,4 +1,5 @@
 export interface Bill{
+  customer_id: string;
   id: number;
   title: string;
   description: string;
@@ -8,6 +9,8 @@ export interface Bill{
   created_at: string | null;
   updated_at: string | null;
   deleted_at: string | null;
+  payment_method?: string
+  date?: string | null
 }
 export interface BillResponse {
   bill: Bill[];
@@ -21,4 +24,11 @@ export interface BillUbdateRequest {
   description?: string;
   amount?: string; 
   status?: string;
+}
+export interface BillUI {
+  id: number;
+  name: string;
+  amount: number;
+  duedate: string;
+  status: string;
 }
