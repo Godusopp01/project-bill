@@ -3,25 +3,32 @@
     <div class="w-full max-w-2xl bg-[#F4EFEF] mx-auto p-6 rounded-lg shadow-md">
         <h1 class="text-2xl font-bold mb-2">Create Bills</h1>
         <hr class="border-[#0000003B]" />
-        <div class="grid grid-cols-2 mt-3 gap-4">
+        <div class="grid grid-cols-[0.5fr_1fr] gap-5 mt-5">
             <div>
-                <label for="id" class="block text-m font-sarabun mb-1">TYPE</label>
-                <BaseInput label="id" placeholder="placeholder" v-model="inputValue"/>
+                <label for="type" class="block text-m font-sarabun">Type</label>
+                <BaseInput label="type" class="" placeholder="input" v-model="inputValue"/>
             </div>
-            <div class="mt-2">
-                <label for="date" class="block text-m font-sarabun mb-1">DATE</label>
-                <DatePicker v-model="form.date" :enable-time="true" placeholder="Enter Date"/>
+            <div>
+                <label for="id" class="block text-m font-sarabun">Name</label>
+                <BaseInput label="id" class="" placeholder="input here" v-model="inputValue"/>
             </div>
+            
         </div>
 
-        <div class="mt-4">
-            <BaseSelect 
+        <div class="grid grid-cols-[1fr_0.8fr] gap-5 mt-5">
+            <div>
+                <BaseSelect 
                 v-model="form.customer"
                 label="Customer"
                 :options="customers"
                 value="id"
                 placeholder="-- Select Customer --"
             />
+            </div>
+            <div class="mt-2">
+                <label for="date" class="block text-m font-sarabun mb-1">Date</label>
+                <DatePicker v-model="form.date" :enable-time="true" placeholder="Enter Date"/>
+            </div>
         </div>
 
         <div class="mt-6" v-for="(item, index) in items" :key="index">

@@ -60,7 +60,7 @@ async function fetchBills() {
   error.value = null
 
   try {
-    const res = await store.getAllBills({ findAll: true })
+  const res = await store.getAllBills(props.customerId)
     console.log("📦 ข้อมูลทั้งหมดจาก API:", res)
     console.log("👤 customerId ที่ต้องการหา:", props.customerId)
 

@@ -40,7 +40,7 @@
       <input
         v-model.number="item.qty"
         type="text"
-        placeholder="Qty"
+        placeholder="Amount"
         class="px-3 py-2 border border-black/30 rounded placeholder-gray-400 text-black w-1/3"
       />
 
@@ -55,16 +55,16 @@
     <!--Summary-->
     <div class="pt-3 mt-2">
         <h1 class="text-xl font-bold mb-2 mt-15">Summary</h1>
-        <div class="flex">
+        <div class="flex gap-5">
           <div>
             <label class="flex justify-between items-center mb-1 mt-2 font-sarabun">Amount</label>
-              <div class="px-15 py-2 border border-black/30 rounded text-black w-1/3">
+              <div class="inline-flex items-center justify-center min-w-[100px] px-3 py-2 border border-black/30 rounded text-black">
                 <span>{{ totalQty}}</span>
               </div>
           </div>
           <div>
             <label class="flex justify-between items-center mb-1 mt-2 font-sarabun">Total</label>
-              <div class="px-15 py-2 border border-black/30 rounded text-black w-1/3">
+              <div class="inline-flex items-center justify-center min-w-[100px] px-3 py-2 border border-black/30 rounded text-black">
                 <span>{{ totalPrice}}</span>
               </div>
           </div>

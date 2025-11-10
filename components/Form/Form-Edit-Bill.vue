@@ -45,7 +45,7 @@
       <ActionButton id="delete" label="Delete" variant="delete" @click="$emit('delete')" />
       <div class="flex gap-4">
         <ActionButton id="cancel" label="Cancel" variant="cancel" @click="$emit('cancel')" />
-        <ActionButton id="edit" label="Edit" variant="edit" @click="$emit('edit')" />
+        <ActionButton id="edit" label="Edit" variant="edit" @click="onEdit" />
       </div>
     </div>
   </div>
@@ -65,7 +65,12 @@ interface Option {
   iconUrl: string
 }
 
-defineEmits(['edit', 'cancel', 'delete'])
+const emit = defineEmits<{
+  (e: 'edit', payload: Partial<Bill>): void
+  (e: 'cancel'): void
+  (e: 'delete'): void
+}>()
+
 
 const title = ref('')
 const amount = ref('')
@@ -104,5 +109,15 @@ watch(
   { immediate: true }
 )
 
+const onEdit = () => {
+  emit('edit', {
+    title: title.value,
+    amount: amount.value,
+    description: description.value,
+    customer_id: customer.value,
+    date: selectedDate.value?.toISOString() || null,
+    payment_method: selectedPayment.value?.label || '',
+  })
+}
 
 </script>
