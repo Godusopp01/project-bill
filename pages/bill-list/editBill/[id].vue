@@ -7,7 +7,7 @@
         <FormEditBill 
         name="Checking Bill"
         :bill="Databill"
-        @edit="editbill"
+        @edit="updateBill"
         @cancel="cancelbill"
         @delete="deletebill"
         />
@@ -20,8 +20,8 @@
 import SideBox from '~/components/common/SideBox.vue'
 import Buttonback from '~/components/base/Buttonback.vue'
 import FormEditBill from '~/components/Form/Form-Edit-Bill.vue'
-import { useBillsStore  } from '#imports'
-import type { Bill } from '~/types/bill'
+import { useBillsStore  } from '~/stores/bills'
+import type { Bill,BillUpdateRequest } from '~/types/bill'
 const billsStore =useBillsStore()
 const route =useRoute()
 const router =useRouter()
@@ -56,6 +56,32 @@ const deletebill =()=>{
 const cancelbill =()=>{
     console.log("cancel")
 }
+
+const updateBill = async (payload: Partial<Bill>) => {
+  if (!id) return
+
+  const updatePayload: BillUpdateRequest = {
+    type_bill: "ใบเสร็จ",
+    name_bill: payload.title || "ไม่มีชื่อบิล",
+    customer_name: payload.customer_id || "ไม่ระบุลูกค้า",
+    date: payload.date || new Date().toISOString(),
+    products: [{ name: "", price: 1, amount: 1 }], 
+    sum_amount: Number(payload.amount) || 0,
+    sum_total: Number(payload.amount) || 0,
+    status: payload.status || "ฉบับร่าง",
+  }
+
+  const result = await billsStore.BillUpdate(id, updatePayload)
+
+  if (result) {
+    alert("บันทึกสำเร็จ")
+    router.push("/dashboard")
+  } else {
+    alert("อัปเดตไม่สำเร็จ")
+  }
+}
+
+
 </script>
 
 <style scoped>

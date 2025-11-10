@@ -1,34 +1,56 @@
-export interface Bill{
-  customer_id: string;
+
+export interface ProductItem {
+  name: string;
+  price: number;
+  amount: number;
+}
+
+
+export interface BillUpdateRequest {
+  type_bill?: string;       
+  name_bill?: string;       
+  customer_name?: string;   
+  date?: string;            
+  products?: ProductItem[]; 
+  sum_amount?: number;      
+  sum_total?: number;       
+  status?: string;          
+}
+
+export interface Bill {
   id: number;
-  title: string;
-  description: string;
-  amount: string; 
+  customer_id?: string;
+  type_bill?: string;
+  name_bill?: string;
+  customer_name?: string;
+  products?: ProductItem[];
+  sum_amount?: number;
+  sum_total?: number;
   status: string;
+  amount?: string;
+  title?: string;
+  description?: string;
   create_by: number;
   created_at: string | null;
   updated_at: string | null;
   deleted_at: string | null;
-  payment_method?: string
-  date?: string | null
+  payment_method?: string;
+  date?: string | null;
 }
+
 export interface BillResponse {
   bill: Bill[];
   total: number;
   page: number;
   limit: number;
 }
-export interface BillUbdateRequest {
-  id: number;
-  title?: string;
-  description?: string;
-  amount?: string; 
-  status?: string;
-}
+
+
 export interface BillUI {
   id: number;
   name: string;
   amount: number;
   duedate: string;
   status: string;
+  type_bill?: string;
 }
