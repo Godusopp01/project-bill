@@ -151,6 +151,8 @@ export function useAuth() {
           secure: true,
           sameSite: 'strict'
         })
+
+        
         tokenCookie.value = token
 
         user.value = res.data.user || null

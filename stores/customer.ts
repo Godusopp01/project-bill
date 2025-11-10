@@ -1,6 +1,7 @@
 import { defineStore } from 'pinia'
 import { useNuxtApp } from '#app'
 
+
 interface CreatedByUser {
   id: number
   username: string
@@ -19,16 +20,15 @@ interface Customer {
   email: string
   phone: string
   address: string
-  payment: string
-  bank: string
-  account: string
-  
+  payment?: string
+  bank?: string
+  account?: string
   create_by: number
   created_by: CreatedByUser
   created_at: string
   updated_at: string
   deleted_at: string | null
-  paymentMethod?: any 
+  paymentMethod?: any
 }
 
 interface CustomerResponse {
@@ -39,68 +39,133 @@ interface CustomerResponse {
   totalPages: number
 }
 
+
 export const useCustomerStore = defineStore('customer', {
   state: () => ({
     customers: [] as Customer[],
     isLoading: false,
+    currentUser: null as CreatedByUser | null,
   }),
 
   actions: {
-    async fetchCustomersFromAPI() {
+   
+    decodeToken(token: string): CreatedByUser | null {
+      try {
+        
+        const parts = token.split('.')
+        const base64Url = parts[1] 
+
+        
+        if (!base64Url) {
+          console.error('Invalid token format: Missing payload.')
+          return null
+        }
+        
+        const base64 = base64Url.replace(/-/g, '+').replace(/_/g, '/')
+        const jsonPayload = decodeURIComponent(
+          atob(base64)
+            .split('')
+            .map(c => '%' + ('00' + c.charCodeAt(0).toString(16)).slice(-2))
+            .join('')
+        )
+        
+        const payload = JSON.parse(jsonPayload)
+        console.log('Decoded token payload:', payload)
+
       
-      if (process.server) {
-        console.warn('Skipping fetchCustomers on server (plugin uses localStorage).')
-        return
+        if (payload.exp && Date.now() >= payload.exp * 1000) {
+          console.warn('Token has expired.')
+          localStorage.removeItem('access_token') 
+          return null
+        }
+        
+   
+        return {
+          id: payload.id,
+          username: payload.username,
+          email: payload.email,
+          firstname: payload.firstname || '',
+          lastname: payload.lastname || '',
+          role: payload.role,
+          created_at: payload.created_at || '',
+          updated_at: payload.updated_at || '',
+        }
+      } catch (err) {
+        console.error('Failed to decode token:', err)
+        return null
       }
-      /*const myUserIdString = localStorage.getItem('user_id') 
-      if (!myUserIdString) {
-        console.warn('Cannot filter customers: No "user_id" in localStorage.')
-        this.customers = []
-        return 
+    },
+
+    async fetchCurrentUser() {
+   
+      if (process.server) return null
+
+      const token = localStorage.getItem('access_token')
+      if (!token) {
+        console.warn('No access token found.')
+        this.currentUser = null
+        return null
       }
-      const myUserId = parseInt(myUserIdString, 10) */
+
+  
+      this.currentUser = this.decodeToken(token)
+      
+      if (this.currentUser) {
+        console.log(' Current user from token:', this.currentUser)
+        return this.currentUser
+      }
+
+      console.error(' Failed to decode user from token')
+      return null
+    },
+
+    async fetchCustomersFromAPI() {
+      if (process.server) return
 
       const token = localStorage.getItem('access_token')
       if (!token) {
         console.warn('Cannot fetch customers: No "access_token" in localStorage.')
-        this.customers = []
-        return 
+        return
       }
+      const currentUser = this.currentUser || await this.fetchCurrentUser()
       
+      if (!currentUser) {
+        console.warn('No user found from token. Cannot fetch customers.')
+        return
+      }
+
       this.isLoading = true
       try {
         const { $axios } = useNuxtApp()
         const response = await $axios.get<CustomerResponse>('/customers', {
-          params: {
-            limit: 9999 
-          }
+          params: { limit: 9999 },
+          headers: { Authorization: `Bearer ${token}` },
         })
 
         const allCustomers = response.data.data || []
-        /*const myCustomers = allCustomers.filter(customer => {
-          return customer.create_by === myUserId
-        })*/
+        
+        const myCustomers = allCustomers.filter(c => c.create_by === currentUser.id)
 
-       // console.log(`Loaded ${allCustomers.length} total, Filtered to ${myCustomers.length} for user ${myUserId}`)
-       console.log(`Loaded ${allCustomers.length} total customers.`)
-        
-        //this.customers = myCustomers
-        this.customers = allCustomers
-        
-      } catch (err: any) { 
+        console.log(`Loaded ${myCustomers.length}/${allCustomers.length} customers for user ${currentUser.id}`)
+
+        this.customers = myCustomers
+      } catch (err: any) {
         console.error('Fetch customers failed:', err.response?.data || err.message)
+        this.customers = []
       } finally {
         this.isLoading = false
       }
     },
 
     async addCustomerToAPI(customer: Omit<Customer, 'id'>) {
-      if (process.server) return 
+      if (process.server) return
+
       const token = localStorage.getItem('access_token')
       if (!token) {
         console.warn('Cannot add customer: No "access_token".')
         return
       }
+
       try {
         const payload = {
           firstname: customer.firstname,
@@ -110,33 +175,39 @@ export const useCustomerStore = defineStore('customer', {
           address: customer.address,
           payment: customer.payment,
           bank: customer.bank,
-          account: customer.account
-       
-        };
+          account: customer.account,
+        }
 
-        console.log('Clean payload for AddCustomer:', payload); 
-
-        const { $axios } = useNuxtApp() 
-        const response = await $axios.post<Customer>(
-          '/customers', 
-          payload 
-        )
+        const { $axios } = useNuxtApp()
         
-        console.log('Added customer:', response.data)
-        this.customers.push(response.data)
+        const res = await $axios.post<Customer>(
+          '/customers', 
+          payload,
+          { headers: { Authorization: `Bearer ${token}` } }
+        )
 
-      } catch (err: any) {  
+        console.log('Added customer:', res.data)
+
+        if (this.currentUser && res.data.create_by === this.currentUser.id) {
+          this.customers.push(res.data)
+        } else {
+          await this.fetchCustomersFromAPI()
+        }
+      } catch (err: any) {
         console.error('Add customer failed:', err.response?.data || err.message)
+        throw err 
       }
     },
 
     async updateCustomerToAPI(customer: Customer) {
-      if (process.server) return 
+      if (process.server) return
+
       const token = localStorage.getItem('access_token')
       if (!token) {
         console.warn('Cannot update customer: No "access_token".')
         return
       }
+
       const payload = {
         firstname: customer.firstname,
         lastname: customer.lastname,
@@ -145,31 +216,54 @@ export const useCustomerStore = defineStore('customer', {
         address: customer.address,
         payment: customer.payment,
         bank: customer.bank,
-        account: customer.account
-      };
+        account: customer.account,
+      }
 
       try {
-        const { $axios } = useNuxtApp() 
-        const response = await $axios.patch<Customer>(
+        const { $axios } = useNuxtApp()
+        
+        const res = await $axios.patch<Customer>(
           `/customers/${customer.id}`, 
-          payload                     
+          payload,
+          { headers: { Authorization: `Bearer ${token}` } }
         )
-        
-        const index = this.customers.findIndex(c => c.id === customer.id) 
-        if (index !== -1) {
-          this.customers.splice(index, 1, response.data)
-        }
 
-      } catch (err: any) { 
-        console.error('[STORE] API PATCH FAILED ');
-        console.error('Data we ACTUALLY sent (Cleaned Payload):', payload); 
-        
-        if (err.response) {
-          console.error('API Validation Errors:', err.response.data?.message);
-          console.error('Full API Response (Data):', err.response.data); 
-        } else {
-          console.error('Non-API Error:', err.message);
+        const index = this.customers.findIndex(c => c.id === customer.id)
+        if (index !== -1) {
+          this.customers.splice(index, 1, res.data)
         }
+      } catch (err: any) {
+        console.error('[STORE] API PATCH FAILED', err.response?.data || err.message)
+        throw err 
+      }
+    },
+
+    async deleteCustomerFromAPI(customerId: number) {
+      if (process.server) return
+
+      const token = localStorage.getItem('access_token')
+      if (!token) {
+        console.warn('Cannot delete customer: No "access_token".')
+        return
+      }
+
+      try {
+        const { $axios } = useNuxtApp()
+        
+     
+        await $axios.delete(
+          `/customers/${customerId}`, 
+          { headers: { Authorization: `Bearer ${token}` } }
+        )
+
+       
+        const index = this.customers.findIndex(c => c.id === customerId)
+        if (index !== -1) {
+          this.customers.splice(index, 1)
+        }
+      } catch (err: any) {
+        console.error('[STORE] API DELETE FAILED', err.response?.data || err.message)
+        throw err
       }
     },
   },
