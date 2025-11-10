@@ -1,17 +1,24 @@
 <template>
  <div class="bg-[#F5EBE0] min-h-screen flex">
     <main class="flex-1 p-6">
-      <div class="flex items-center mb-6 gap-4">
-       <BackButton @click="goBack" />
-          <SearchInput 
-          placeholder="Type in to Search"
-          class="flex-1 max-w-md"
-          v-model="searchQuery"
-        />
-         <NuxtLink to="/customers/add" class="ml-auto">
-        <button id="add-button" class="bg-blue-400 text-white px-4 py-2 rounded hover:bg-blue-500 mt-25 ">ADD</button>
-        </NuxtLink>
-      </div>
+<div class="flex flex-col gap-4 mb-6">
+  <div class="flex items-center gap-4">
+    <BackButton @click="goBack" />
+    <SearchInput 
+      placeholder="Type in to Search"
+      class="flex-1 max-w-md"
+      v-model="searchQuery"
+    />
+  </div>
+
+  <div class="flex justify-end">
+    <NuxtLink to="/customers/add">
+      <button id="add-button" class="bg-blue-400 text-white px-4 py-2 rounded hover:bg-blue-500">
+        ADD
+      </button>
+    </NuxtLink>
+  </div>
+</div>
 
       <div class="space-y-4">
       <CustomerListHeader />
