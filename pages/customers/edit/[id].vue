@@ -1,7 +1,7 @@
 <template>
   <div class="flex bg-[#F5EBE0] min-h-screen">
     <main class="flex-1 p-4 sm:p-8 overflow-y-auto">
-      <BackButton @click="goBack" />
+      <BackButton id = "button.back" @click="goBack" />
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
     

@@ -3,8 +3,9 @@
     <main class="flex-1 p-6">
       <div class="flex flex-col gap-4 mb-6">
         <div class="flex items-center gap-4">
-          <BackButton @click="goBack" />
+          <BackButton id ="back.button" @click="goBack" />
           <SearchInput 
+            id = "search"
             placeholder="Type in to Search"
             class="flex-1 max-w-md"
             v-model="searchQuery"

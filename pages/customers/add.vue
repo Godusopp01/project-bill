@@ -2,7 +2,7 @@
   <div class="flex bg-[#F5EBE0] min-h-screen">
    
     <main class="flex-1 p-2 sm:p-8">
-     <BackButton @click="goBack" />
+     <BackButton id = "back" @click="goBack" />
 
       <CustomerForm 
         @submit="handleCreateCustomer" 

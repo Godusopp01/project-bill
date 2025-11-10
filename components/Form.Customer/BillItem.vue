@@ -21,6 +21,7 @@
       <p class="font-semibold text-gray-700">{{ formatPrice(bill.sum_total) }}</p>
 
       <button
+      id = "view"
         @click="viewDetail(bill)"
         class="px-4 py-1 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300"
       >
