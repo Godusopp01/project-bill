@@ -1,5 +1,4 @@
-<template>
-  <!-- ต้องมี relative ที่นี่ -->
+  <template>
   <div class="relative w-full max-w-sm">
     <!-- Input Box -->
     <div class="flex items-center border rounded-md px-4 py-3 bg-[#E3DDDDAB] border-none shadow-md shadow-black/25">
