@@ -16,8 +16,8 @@
         <EyeSlashIcon v-if="!showPassword" class="w-5 h-5 text-gray-500"/>
         <EyeIcon v-else class="w-5 h-5 text-gray-500"/>
       </button>
-    <p v-if="error" class="text-red-500 text-sm mt-1">{{ error }}</p>
   </div>
+  <p v-if="error" class="text-red-500 text-sm mt-1">{{ error }}</p>
 </template>
 
 <script setup lang="ts">
