@@ -82,6 +82,7 @@ const props = defineProps({
 const emit = defineEmits(['submit', 'cancel'])
 const customerStore = useCustomerStore()
 
+
 const form = ref({
   id: null as number | null, 
   firstname: '',
@@ -105,11 +106,13 @@ const errors = reactive<{ [key: string]: string }>({
   account: '',
 })
 
+
 watch(() => props.initialData, (newData) => {
   if (newData && Object.keys(newData).length > 0) {
     Object.assign(form.value, newData)
   }
 }, { immediate: true })
+
 
 function handlePhoneInput(event: Event) {
   const input = event.target as HTMLInputElement
@@ -117,7 +120,17 @@ function handlePhoneInput(event: Event) {
   form.value.phone = input.value
 }
 
-function validateForm() {
+
+async function loadAllCustomers() {
+  if (!customerStore.allCustomers || customerStore.allCustomers.length === 0) {
+    await customerStore.fetchCustomersFromAPI()
+  }
+}
+
+async function validateForm() {
+  
+  await loadAllCustomers()
+
   Object.keys(errors).forEach((key) => (errors[key] = ''))
   let isValid = true
   const requiredMessage = 'Don\'t correct'
@@ -153,20 +166,25 @@ function validateForm() {
     isValid = false
   }
 
-  const duplicate = customerStore.allCustomers.find(
-    c =>
-      (c.firstname.toLowerCase().trim() === firstname.toLowerCase() &&
-       c.lastname.toLowerCase().trim() === lastname.toLowerCase().trim()) ||
-      c.email.toLowerCase().trim() === email.toLowerCase().trim()
-  )
+  
+const duplicateByName = customerStore.allCustomers.find(
+  c => c.firstname.toLowerCase().trim() === firstname.toLowerCase()
+);
 
-  if (duplicate && duplicate.id !== form.value.id) {
-    errors.firstname = 'ชื่อและนามสกุล หรือ อีเมล ซ้ำกับลูกค้าที่มีอยู่แล้ว'
-    errors.lastname = 'ชื่อและนามสกุล หรือ อีเมล ซ้ำกับลูกค้าที่มีอยู่แล้ว'
-    errors.email = 'ชื่อและนามสกุล หรือ อีเมล ซ้ำกับลูกค้าที่มีอยู่แล้ว'
-    isValid = false
-  }
+const duplicateByEmail = customerStore.allCustomers.find(
+  c => c.email.toLowerCase().trim() === email.toLowerCase()
+);
 
+if (duplicateByName && duplicateByName.id !== form.value.id) {
+  errors.firstname = 'ชื่อนี้ซ้ำกับลูกค้าที่มีอยู่แล้ว';
+  isValid = false;
+}
+
+if (duplicateByEmail && duplicateByEmail.id !== form.value.id) {
+  errors.email = 'อีเมลนี้ซ้ำกับลูกค้าที่มีอยู่แล้ว';
+  isValid = false;
+}
+  
   const phoneRegex = /^[0-9]{10}$/
   if (!phoneRegex.test(phone)) {
     errors.phone = requiredMessage
@@ -181,15 +199,14 @@ function validateForm() {
   return isValid
 }
 
-async function handleSubmit() {
-  if (!validateForm()) return
 
+async function handleSubmit() {
+  if (!await validateForm()) return
   await emit('submit', form.value)
 }
 
+
 onMounted(async () => {
-  if (!customerStore.allCustomers || customerStore.allCustomers.length === 0) {
-    await customerStore.fetchCustomersFromAPI()
-  }
+  await loadAllCustomers()
 })
 </script>

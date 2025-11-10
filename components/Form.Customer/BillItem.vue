@@ -15,9 +15,7 @@
 
       <div class="flex-grow">
         <p class="font-semibold text-gray-800">{{ bill.name_bill }}</p>
-        <p class="text-xs text-gray-400">
-          {{ formatDate(bill.created_at) }}
-        </p>
+        <p class="text-xs text-gray-400">{{ formatDate(bill.created_at) }}</p>
       </div>
 
       <p class="font-semibold text-gray-700">{{ formatPrice(bill.sum_total) }}</p>
@@ -37,102 +35,110 @@
 </template>
 
 <script setup lang="ts">
-import { ref, watch, onMounted, computed } from "vue"
-import { useBillsStore } from "~/stores/bills"
+import { ref, onMounted, computed, watch } from "vue";
+import axios from "axios";
 
-const props = defineProps<{ customerId: number }>()
+const props = defineProps<{ customerId: number }>();
 
-const store = useBillsStore()
-const bills = ref<any[]>([])
-const loading = ref(false)
-const error = ref<string | null>(null)
+const bills = ref<any[]>([]);
+const loading = ref(false);
+const error = ref<string | null>(null);
 
-const allowedStatuses = ["จ่ายแล้ว", "รอดำเนินการ", "จ่ายล่าช้า"]
+const allowedStatuses = ["จ่ายแล้ว", "รอดำเนินการ", "จ่ายล่าช้า"];
 
-async function fetchBills() {
+
+async function fetchAllBills() {
   if (!props.customerId) {
-    console.warn("⚠️ ไม่มี customerId ถูกส่งเข้ามาใน BillItem.vue")
-    bills.value = []
-    return
+    bills.value = [];
+    console.warn("⚠️ ไม่มี customerId");
+    return;
   }
 
-  loading.value = true
-  error.value = null
+  loading.value = true;
+  error.value = null;
 
   try {
-  const res = await store.getAllBills(props.customerId)
-    console.log("📦 ข้อมูลทั้งหมดจาก API:", res)
-    console.log("👤 customerId ที่ต้องการหา:", props.customerId)
+    const token =
+      localStorage.getItem("authToken") || sessionStorage.getItem("authToken");
+    if (!token) throw new Error("ไม่มีสิทธิ์การเข้าถึง");
 
-    if (Array.isArray(res)) {
-      bills.value = res.filter(
-        (b) =>
-          Number(b.customer_id) === Number(props.customerId) &&
-          allowedStatuses.includes(b.status?.trim())
-      )
+    let allBills: any[] = [];
+    let page = 1;
+    const limit = 50; 
+    while (true) {
+      const res = await axios.get(
+        `https://apiv2.detectivedocs.xyz/bills/findAll?page=${page}&limit=${limit}`,
+        {
+          headers: { Authorization: `Bearer ${token}` },
+        }
+      );
 
-      if (bills.value.length > 0) {
-        console.log(`✅ พบบิล ${bills.value.length} รายการสำหรับ customerId ${props.customerId}:`, bills.value)
-      } else {
-        console.log(`⚠️ ไม่พบบิลที่ตรงกับเงื่อนไขสำหรับ customerId ${props.customerId}`)
-      }
-    } else {
-      error.value = "ไม่พบข้อมูลบิล"
-      console.warn("⚠️ API คืนค่าที่ไม่ใช่ array:", res)
+      const billsPage = res.data?.bill ?? [];
+      allBills.push(...billsPage);
+
+     
+      if (billsPage.length < limit) break;
+      page++;
     }
+
+    console.log("📦 ข้อมูลทั้งหมดจาก API:", allBills);
+
+    bills.value = allBills.filter(
+      (b: any) =>
+        Number(b.customer_id) === Number(props.customerId) &&
+        allowedStatuses.includes(b.status?.trim())
+    );
+
+    console.log("✅ Filtered bills:", bills.value);
   } catch (err: any) {
-    console.error("โหลดข้อมูลบิลไม่สำเร็จ:", err)
-    error.value = err.message || "โหลดข้อมูลบิลไม่สำเร็จ"
-    bills.value = []
+    console.error("โหลดข้อมูลบิลไม่สำเร็จ:", err);
+    error.value = err.message || "โหลดข้อมูลบิลไม่สำเร็จ";
+    bills.value = [];
   } finally {
-    loading.value = false
+    loading.value = false;
   }
 }
 
-const filteredBills = computed(() => bills.value)
+const filteredBills = computed(() => bills.value);
 
-onMounted(() => {
-  console.log("🧾 props.customerId ที่ส่งเข้ามา:", props.customerId)
-  fetchBills()
-})
-
-watch(
-  () => props.customerId,
-  (newVal) => {
-    console.log("👤 customerId เปลี่ยน:", newVal)
-    fetchBills()
-  }
-)
 
 function getStatusColor(status: string | undefined) {
-  const s = status?.trim() ?? ""  
-  switch (s) {
+  switch (status?.trim()) {
     case "รอดำเนินการ":
-      return "bg-yellow-400"
+      return "bg-yellow-400";
     case "จ่ายล่าช้า":
-      return "bg-red-500"
+      return "bg-red-500";
     case "จ่ายแล้ว":
-      return "bg-green-500"
+      return "bg-green-500";
     default:
-      return "bg-gray-300" 
+      return "bg-gray-300";
   }
 }
 
 function formatPrice(amount: number | string) {
-  const num = Number(amount)
-  return isNaN(num) ? amount : `${num.toLocaleString()} ฿`
+  const num = Number(amount);
+  return isNaN(num) ? amount : `${num.toLocaleString()} ฿`;
 }
 
 function formatDate(dateStr: string) {
-  const d = new Date(dateStr)
+  const d = new Date(dateStr);
   return d.toLocaleDateString("th-TH", {
     year: "numeric",
     month: "short",
     day: "numeric",
-  })
+  });
 }
 
 function viewDetail(bill: any) {
-  console.log("ดูรายละเอียด:", bill)
+  console.log("ดูรายละเอียด:", bill);
 }
+
+onMounted(() => {
+  fetchAllBills();
+});
+
+watch(
+  () => props.customerId,
+  () => fetchAllBills()
+);
 </script>
