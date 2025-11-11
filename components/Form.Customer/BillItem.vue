@@ -19,9 +19,9 @@
       </div>
 
       <p class="font-semibold text-gray-700">{{ formatPrice(bill.sum_total) }}</p>
-
+    
       <button
-      id = "view"
+        id = "view"
         @click="viewDetail(bill)"
         class="px-4 py-1 bg-gray-200 text-gray-700 text-sm font-medium rounded-md hover:bg-gray-300"
       >
@@ -51,7 +51,7 @@ const allowedStatuses = ["จ่ายแล้ว", "รอดำเนิน�
 async function fetchAllBills() {
   if (!props.customerId) {
     bills.value = [];
-    console.warn("⚠️ ไม่มี customerId");
+    console.warn("ไม่มี customerId");
     return;
   }
 
@@ -82,7 +82,7 @@ async function fetchAllBills() {
       page++;
     }
 
-    console.log("📦 ข้อมูลทั้งหมดจาก API:", allBills);
+    console.log("ข้อมูลทั้งหมดจาก API:", allBills);
 
     bills.value = allBills.filter(
       (b: any) =>
@@ -90,7 +90,7 @@ async function fetchAllBills() {
         allowedStatuses.includes(b.status?.trim())
     );
 
-    console.log("✅ Filtered bills:", bills.value);
+    console.log("Filtered bills:", bills.value);
   } catch (err: any) {
     console.error("โหลดข้อมูลบิลไม่สำเร็จ:", err);
     error.value = err.message || "โหลดข้อมูลบิลไม่สำเร็จ";

@@ -138,8 +138,8 @@ async fetchCustomersFromAPI() {
     })
 
     const allCustomers = response.data.data || []
-    this.allCustomers = allCustomers   // เก็บทั้งหมดเพื่อ validate
-    this.customers = allCustomers.filter(c => c.create_by === currentUser.id) // สำหรับแสดงใน UI
+    this.allCustomers = allCustomers 
+    this.customers = allCustomers.filter(c => c.create_by === currentUser.id) 
 
     console.log(`Loaded ${this.customers.length}/${allCustomers.length} customers`)
   } catch (err: any) {

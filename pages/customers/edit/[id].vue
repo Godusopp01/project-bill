@@ -1,11 +1,11 @@
 <template>
   <div class="flex bg-[#F5EBE0] min-h-screen">
     <main class="flex-1 p-4 sm:p-8 overflow-y-auto">
-      <BackButton id = "button.back" @click="goBack" />
+      <BackButton id="button.back" @click="goBack" />
 
       <div class="grid grid-cols-1 lg:grid-cols-3 gap-8 items-stretch">
-    
-        <div class="lg:col-span-2">
+ 
+        <div class="lg:col-span-2" v-if="customerToEdit">
           <CustomerForm
             :initialData="customerToEdit"
             submit-button-text="Save"
@@ -21,18 +21,17 @@
           </CustomerForm>
         </div>
 
-        
+
         <div class="lg:col-span-1 h-full">
           <div class="bg-white p-6 rounded-xl shadow-lg h-full">
             <h2 class="text-lg font-bold text-gray-800 mb-4">Related Bill</h2>
 
-            <div v-if="customerToEdit.id">
-            <BillItem
-  :customerId="customerToEdit.id"
-  @view-detail="viewDetail"
-/>
+            <div v-if="customerToEdit?.id">
+              <BillItem
+                :customerId="customerToEdit.id"
+                @view-detail="viewDetail"
+              />
             </div>
-            <div v-else class="text-gray-400 text-sm">กำลังโหลดข้อมูลลูกค้า...</div>
           </div>
         </div>
       </div>
@@ -41,22 +40,18 @@
 </template>
 
 <script setup lang="ts">
-import {computed, onMounted } from 'vue'
+import { ref, onMounted } from 'vue'
 import { useRouter, useRoute } from 'vue-router'
 import CustomerForm from '~/components/Form.Customer/CustomerForm.vue'
 import BackButton from '~/components/basecustomer/BackButton.vue'
 import BillItem from '~/components/Form.Customer/BillItem.vue'
 import { useCustomerStore } from '~/stores/customer'
-import { storeToRefs } from 'pinia'
-
 
 const router = useRouter()
 const route = useRoute()
 const customerStore = useCustomerStore()
 
-
-const { customers, currentUser } = storeToRefs(customerStore)
-
+const customerToEdit = ref<Record<string, any> | null>(null)
 
 type CustomerUser = {
   id: number
@@ -70,14 +65,28 @@ const viewDetail = (item: CustomerUser) => {
   console.log('View detail (from BillItem component):', item)
 }
 
+function goBack() {
+  router.back()
+}
 
-const customerToEdit = computed<Record<string, any>>(() => {
+async function loadCustomerData() {
+
+  if (!customerStore.currentUser) {
+    await customerStore.fetchCurrentUser()
+  }
+  
+  if (!customerStore.customers || customerStore.customers.length === 0) {
+    await customerStore.fetchCustomersFromAPI()
+  }
+
   const id = Number(route.params.id)
-  return customers.value.find((c) => c.id === id) || {}
-})
-
+  customerToEdit.value =
+    customerStore.customers.find((c) => c.id === id) || null
+}
 
 async function handleSave(formData: any) {
+  if (!customerToEdit.value) return
+
   try {
     const currentCustomerId = Number(route.params.id)
     if (!currentCustomerId) {
@@ -86,34 +95,40 @@ async function handleSave(formData: any) {
     }
 
     const dataToSave: any = {
-      ...customerToEdit.value,
-      ...formData,
       id: currentCustomerId,
+      firstname: formData.firstname,
+      lastname: formData.lastname,
+      email: formData.email,
+      phone: formData.phone,
+      address: formData.address,
       bank: formData.paymentMethod?.label || '',
       payment: '',
     }
-    delete dataToSave.paymentMethod
 
     console.log('Final complete data being sent:', dataToSave)
+
     await customerStore.updateCustomerToAPI(dataToSave)
     router.push('/customers')
-  } catch (err) {
+  } catch (err: any) {
     console.error('Update failed (in handleSave):', err)
+
+    const apiMessage = err.response?.data?.message
+    if (apiMessage) {
+      if (Array.isArray(apiMessage)) {
+        alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล: ' + apiMessage.join(', '))
+      } else if (typeof apiMessage === 'string') {
+        alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล: ' + apiMessage)
+      } else {
+        alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาลองใหม่อีกครั้ง')
+      }
+    } else {
+      alert('เกิดข้อผิดพลาดในการบันทึกข้อมูล กรุณาลองใหม่อีกครั้ง')
+    }
   }
-}
-
-
-function goBack() {
-  router.back()
 }
 
 
 onMounted(async () => {
-  if (!currentUser.value) {
-    await customerStore.fetchCurrentUser()
-  }
-  if (customers.value.length === 0) {
-    await customerStore.fetchCustomersFromAPI()
-  }
+  await loadCustomerData()
 })
 </script>
