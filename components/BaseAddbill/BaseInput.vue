@@ -3,7 +3,7 @@
       <div>
         <input
           :id="id"
-          v-model="inputValue"
+          v-model="localValue"
           :type="type || 'text'"
           :placeholder="placeholder || 'Input here'"
           class="px-3 py-2 border border-black/30 rounded placeholder-gray-400 text-black w-full"
@@ -13,19 +13,21 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
-import axios from '~/plugins/axios'
+import { ref, watch } from 'vue'
 
 const props = defineProps({
   id: { type: String, default: 'input-field'},
   type: { type: String, default: 'text'},
   placeholder: { type: String, default: 'Enter something...' },
   apiUrl: { type: String, required: false },
-  inputValue: { type: String, default: '' },
+  modelValue: { type: String, default: '' }
 })
-const emits = defineEmits(['update:modelValue','submit'])
-const inputValue = ref('')
 
-watch(inputValue, (val) => emits('update:modelValue',val))
+const emits = defineEmits(['update:modelValue'])
+const localValue = ref(props.modelValue)
 
+watch(localValue, (val) => emits('update:modelValue', val))
+watch(() => props.modelValue, (val) => {
+  if (val !== localValue.value) localValue.value = val
+})
 </script>

@@ -26,19 +26,22 @@
       :key="index"
     >
       <input
-        v-model.number="item.name"
+        v-model="item.name"
+        @input="updateItems"
         type="text"
         placeholder="Name"
         class="px-3 py-2 border border-black/30 rounded placeholder-gray-400 text-black w-1/3"
       />
       <input
-        v-model.number="item.price"
+        v-model="item.price"
+        @input="updateItems"
         type="text"
         placeholder="Price"
         class="px-3 py-2 border border-black/30 rounded placeholder-gray-400 text-black w-1/3"
       />
       <input
-        v-model.number="item.qty"
+        v-model="item.amount"
+        @input="updateItems"
         type="text"
         placeholder="Amount"
         class="px-3 py-2 border border-black/30 rounded placeholder-gray-400 text-black w-1/3"
@@ -52,6 +55,7 @@
         Delete
       </button>
     </div>
+
     <!--Summary-->
     <div class="pt-3 mt-2">
         <h1 class="text-xl font-bold mb-2 mt-15">Summary</h1>
@@ -74,51 +78,53 @@
 </template>
 
 <script setup lang="ts">
-import { ref } from 'vue'
+import { ref, computed, watch } from 'vue'
 import { TrashIcon } from '@heroicons/vue/24/outline'
 import { useRouter } from 'vue-router'
+import { defineProps, defineEmits } from 'vue'
 
 const router = useRouter()
 
+const props = defineProps<{
+  modelValue: Array<{ name: string; price: number; amount: number }>
+}>()
+
+const emits = defineEmits<{
+  'update:modelValue': [value: Array<{ name: string; price: number; amount: number }>]
+}>()
+
 interface Item {
-  name: string
-  price: number
-  qty: number
+  name: string,
+  price: number,
   amount: number
-  total: number
 }
-defineProps({
-  modelName: String,
-  modelPrice: Number,
-  modelQty: Number
-})
-defineEmits(['update:modelName', 'update:modelPrice', 'update:modelQty', 'remove'])
 
-const items = ref<Item[]>([{ name: '', price: 0, qty: 0, amount: 0, total: 0 }])
+const items = ref<Item[]>(props.modelValue || [{ name: '', price: 0, amount: 0 }])
 
-const item = reactive({
-  name: '',
-  price: '',
-  qty: ''
-})
+watch(() => props.modelValue, (newVal) => {
+  if (newVal && newVal.length > 0) {
+    items.value = [...newVal]
+  }
+}, { deep: true })
 
 const addItem = () => {
   if (items.value.length < 5) {
-    items.value.push({ name: '', price: 0, qty: 0, amount: 0, total:0 })
+    items.value.push({ name: '', price: 0, amount: 0 })
+    updateItems()
   }
 }
+
 const removeItem = (index: number) => {
   items.value.splice(index, 1)
+  updateItems()
 }
-const form = ref({
-    customer:''
-})
 
-const total = computed(() => {
-  return items.value.reduce((sum, item) => sum + Number(item.total || 0), 0)
-})
-const totalQty = computed(() => items.value.reduce((sum, item) => sum + item.qty,0))
+const updateItems = () => {
+  emits('update:modelValue', items.value)
+}
+
+const totalQty = computed(() => items.value.reduce((sum, item) => sum + (Number(item.amount) || 0), 0))
 const totalPrice = computed(() =>
-  items.value.reduce((sum, item) => sum + (item.price * item.qty), 0)
+  items.value.reduce((sum, item) => sum + ((Number(item.price) || 0) * (Number(item.amount) || 0)), 0)
 )
 </script>

@@ -1,8 +1,6 @@
 import { ref } from 'vue'
 import { useRouter } from 'vue-router'
 
-const router = useRouter()
-
 export function useAuth() {
   const user = ref<any>(null)
   const isLoading = ref(false)
@@ -141,17 +139,19 @@ export function useAuth() {
         stayLogin: form.stayLogin
       })
 
-      //Edit here if login success save token by staylogin butt
       if (res.data?.access_token) {
         const token = res.data.access_token
         const userData =res.data.user
+        const userId = userData?.id || userData?._id || userData?.userId
 
         if (form.stayLogin) {
           localStorage.setItem('access_token', token)
           localStorage.setItem('user', JSON.stringify(userData))
+          localStorage.setItem('userId', userId)
         } else {
-          sessionStorage.setItem('authToken', token)
+          sessionStorage.setItem('access_token', token)
           sessionStorage.setItem('user', JSON.stringify(userData))
+          sessionStorage.setItem('userId', userId)
         }
         
         const tokenCookie = useCookie('token', {
@@ -167,6 +167,7 @@ export function useAuth() {
         user.value = userData
 
         iziToast.success({ title: 'Login Successful', message: 'Welcome back!', position: 'topRight' })
+    
         return true
       } else {
         iziToast.error({ title: 'Login Failed', message: res.data.message || 'Invalid username or password', position: 'topRight' })
@@ -189,10 +190,13 @@ export function useAuth() {
 
   const logout = async () => {
     user.value = null
-    localStorage.removeItem('authToken')
+    localStorage.removeItem('access_token')
     localStorage.removeItem('user')
-    sessionStorage.removeItem('authToken')
+    localStorage.removeItem('userId')
+
+    sessionStorage.removeItem('access_token')
     sessionStorage.removeItem('user')
+    sessionStorage.removeItem('userId')
 
     await initToast()
     iziToast.success({
