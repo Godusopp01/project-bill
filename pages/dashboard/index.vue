@@ -53,8 +53,7 @@
                 id="PendingCard"
                 title="PENDING"
                 :value="(totalAmount - paidAmount).toLocaleString()"
-                :percent="100 - stats.totalPercent"
-              />
+                :percent="stats.totalPercent !== undefined ? 100 - stats.totalPercent : undefined"              />
             </div>
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4 mt-4">
               <SummaryCard
@@ -86,7 +85,8 @@
               <div class="flex justify-center">
                 <ClientOnly>
                   <div class="w-full h-40 sm:h-50  max-w-full">
-                    <Doughnut :data="chartData" :options="chartOptions" />
+                    <SkeletonDoughnut v-if="loading" />
+                    <Doughnut v-else :data="chartData" :options="chartOptions" />
                   </div>
                 </ClientOnly>
               </div>
@@ -119,11 +119,7 @@
               </span>
             </button>
           </div>
-          <div>
-            <NuxtLink to="/add-bill">
-              <ActionButton  label="ADD" variant="add" @click="handleAddBill"/>
-            </NuxtLink>
-          </div>
+
         </div>
 
         <div class="pr-6">
@@ -160,35 +156,53 @@
             
             </div>
 
-            <!-- Rows -->
-            <div
-              v-for="bill in paginatedBills "
-              :key="bill.id"
-              class="grid grid-cols-[1fr_2fr_2fr_2fr_2fr] gap-0 bg-white rounded-lg shadow-md border border-gray-200 text-center "
-            > 
-              <div class="p-3 border-gray-200 text-[#519BDD] text-center  flex justify-center items-center">{{ bill.id }}</div>
-              <div class="p-3 border-gray-200 flex justify-center items-center">{{ bill.name }} </div>
-              <div class="p-3 border-gray-200 flex justify-center items-center">THB {{ bill.amount }}</div>
-              <div class="p-3 border-gray-200 text-[#00000047] flex justify-center items-center">
-                
-                {{ formatDisplayDate(bill.duedate) }}
-              </div> 
-              <div class="p-3 capitalize flex justify-center items-center">
-                <h1 class="w-fit py-1 px-6 rounded-md" :class="[BG_STATUS[bill.status]]">
-                  {{ Text_STATUS[bill.status] }}
-                </h1>
-              </div>
-            </div>
-
-          </div>
-            <div class="flex justify-end mt-2 mb-2">
-                  <Pagination
-                    :currentPage="currentPage"
-                    :maxPagesTotal="5"
-                    :totalPage="totalPages"
-                    @update:page="handlePageChange"
+            <div class="flex-1">
+               
+                <template v-if="loading">
+                  <SkeletonRow
+                    v-for="i in itemsPerPage"
+                    :key="i"
+                    :colCount="5"
+                    :icon="false"
+                    :grid-cols="'grid-cols-[1fr_2fr_2fr_2fr_2fr]'"
                   />
-            </div>
+                </template>
+
+                
+                <template v-else>
+                  <div
+                    v-for="bill in paginatedBills"
+                    :key="bill.id"
+                    class="grid grid-cols-[1fr_2fr_2fr_2fr_2fr] gap-0 bg-white rounded-lg shadow-md border border-gray-200 text-center"
+                  >
+                    <div class="p-3 border-gray-200 text-[#519BDD] flex justify-center items-center">{{ bill.id }}</div>
+                    <div class="p-3 border-gray-200 flex justify-center items-center">{{ bill.name }}</div>
+                    <div class="p-3 border-gray-200 flex justify-center items-center">THB {{ bill.amount }}</div>
+                    <div class="p-3 border-gray-200 text-[#00000047] flex justify-center items-center">
+                      {{ formatDisplayDate(bill.duedate) }}
+                    </div>
+                    <div class="p-3 capitalize flex justify-center items-center">
+                      <h1 class="w-fit py-1 px-6 rounded-md" :class="[BG_STATUS[bill.status]]">
+                        {{ Text_STATUS[bill.status] }}
+                      </h1>
+                    </div>
+                  </div>
+                </template>
+
+
+                <div v-if="!loading && paginatedBills.length === 0" class="text-center py-8 text-gray-500">
+                  ไม่มีรายการ
+                </div>
+              </div>
+          </div>
+          <div v-if="!loading && totalPages > 1" class="flex justify-end mt-2 mb-2">
+            <Pagination
+              :currentPage="currentPage"
+              :maxPagesTotal="5"
+              :totalPage="totalPages"
+              @update:page="handlePageChange"
+            />
+          </div>
         </div>
       </div>
     </div>
@@ -221,16 +235,17 @@
   const searchQuery = ref('')
   const searchInput = ref('')
   const billsStore =useBillsStore()
-  let Databills =ref<Bill[]>([])
   const {user,logout} =useAuth()
   const username = computed(() => user.value?.username)
   let searchTimeout: ReturnType<typeof setTimeout> | null = null
-  
-  const getDataBills =async()=>{
-    const res =await billsStore.getAllBills({
-      page:1,
-      findAll:true
-    })
+  const isSelectedFromDropdown = ref(false)
+  const searchResults = ref<BillUI[]>([])
+  const loading = ref(true)  
+  const userId = computed(() => user.value?.id);
+
+  console.log(userId)
+  const getDataBills =async(userId :number)=>{
+    const res =await billsStore.getAllBills(userId)
     if(res  && Array.isArray(res)){
       const allowedStatuses = ["จ่ายแล้ว", "รอดำเนินการ", "จ่ายล่าช้า"];
 
@@ -238,8 +253,8 @@
         .filter(item => allowedStatuses.includes(item.status))
         .map(item =>({
             id: item.id,
-            name: item.title,
-            amount: Number(item.amount),
+            name: item.name_bill,
+            amount: Number(item.sum_total),
             duedate: item.created_at
               ? dayjs(item.created_at).format("YYYY-MM-DD")
               : dayjs().format("YYYY-MM-DD"),
@@ -256,9 +271,21 @@
       bills.value =[]   
     }
   }
-  onMounted(async ()=>{
-    await getDataBills()
-  })
+
+  watch(
+    userId,
+    async (id) => {
+      if (id) {
+        loading.value = true
+        await getDataBills(id)
+        loading.value = false
+      } else {
+
+        loading.value = true
+      }
+    },
+    { immediate: true } 
+  )
 
   const mounted = ref(false)
   onMounted(() => {
@@ -270,27 +297,22 @@
 
   const filteredBills = computed(() => {
     let result = bills.value
+
     if (activeTab.value !== "All BILL") {
-        result = result.filter(b => b.status === activeTab.value)
-      }
+      result = result.filter(b => b.status === activeTab.value)
+    }
+
+ 
     if (searchQuery.value) {
-        const q = searchQuery.value.toLowerCase().trim()
+      const q = searchQuery.value.toLowerCase().trim()
+      result = result.filter(b => 
+      b.name.toLowerCase().includes(q) ||
+      b.amount.toString().toLowerCase().includes(q)
 
-        const prefixMatches = result.filter(b =>
-          b.name.toLowerCase().startsWith(q)
-        )
 
-        const containsMatches = result.filter(
-          b =>
-            !b.name.toLowerCase().startsWith(q) && 
-            (
-              b.name.toLowerCase().includes(q) ||
-              b.amount.toString().includes(q) 
+    )
+    }
 
-            )
-        )
-        result = [...prefixMatches, ...containsMatches]
-      }
     return result
   })
 
@@ -306,76 +328,96 @@
   const totalAmount = computed(() => bills.value.reduce((sum, b) => sum + b.amount, 0))
   const paidAmount = computed(() => bills.value.filter(b => b.status === 'Paid').reduce((sum, b) => sum + b.amount, 0))
 
-  const stats = computed(() => ({
-    total: totalAmount.value.toLocaleString(),
-    paid: paidAmount.value.toLocaleString(),
-    totalPercent: totalAmount.value > 0 ? Math.round((paidAmount.value / totalAmount.value) * 100) : 0
-  }))
+  const stats = computed(() => {
+    const total = totalAmount.value
+    const paid = paidAmount.value
+
+    const totalPercent = total > 0
+      ? Math.round((paid / total) * 100)
+      : undefined  
+
+    return {
+      total: total.toLocaleString(),
+      paid: paid.toLocaleString(),
+      totalPercent,
+    }
+  })
 
   const Summary = computed(() => ({
     count: statusCount.value
   }))
 
-  const chartData = computed(() => ({
-    labels: ['PAID', 'PENDING', 'LATED'],
-    datasets: [
-      {
-        data: [statusCount.value.Paid, statusCount.value.Pending, statusCount.value.Late], 
-        backgroundColor: ['#22C55E', '#E5C02FAD', '#DD5151'], 
-      }
-    ]
-  }))
+  const chartData = computed(() => {
+    const hasData = bills.value.length > 0
+
+    return {
+      labels: ['PAID', 'PENDING', 'LATED'],
+      datasets: [
+        {
+          data: hasData
+            ? [statusCount.value.Paid, statusCount.value.Pending, statusCount.value.Late]
+            : [1, 1, 1], 
+          backgroundColor: hasData
+            ? ['#22C55E', '#E5C02FAD', '#DD5151']
+            : ['#e5e7eb', '#e5e7eb', '#e5e7eb'], 
+          borderColor: '#F4EFEF',
+        }
+      ]
+    }
+  })
 
 
+  const chartOptions = computed (() => {
+  const dataArray = chartData.value?.datasets?.[0]?.data ?? []
+  const hasNoBills = bills.value.length === 0
 
-  const chartOptions = {
+  return {
     responsive: true,
     maintainAspectRatio: false,
     elements: {
       arc: {
-        borderWidth: 3, 
-        borderColor: '#F9F7F5' 
+        borderWidth: 3,
+        borderColor: '#F9F7F5'
       }
     },
-    cutout: '73%', 
+    cutout: '73%',
     plugins: {
       legend: {
-        display: true, 
-        position: 'right', 
+        display: true,
+        position: 'right',
         labels: {
-          usePointStyle: true, 
+          usePointStyle: true,
           padding: 25,
-          pointStyle: 'rect', 
-          boxWidth: 50, 
+          pointStyle: 'rect',
+          boxWidth: 50,
           boxHeight: 50,
-          font: {
-            size: 14, 
-          },
+          font: { size: 14 },
+          filter: (item: any) => {
+            const value = dataArray[item.index] ?? 0
+            return value > 0 || hasNoBills
+          }
         }
       },
       tooltip: {
-        enabled: true 
+        enabled: !loading.value && bills.value.length > 0
       }
     }
   }
+})
 
   const tabCounts = computed<Record<TabType, number>>(() => {
-    const filtered = filteredBills.value 
+    const useSearchResults = isSelectedFromDropdown.value
+    const source = useSearchResults ? searchResults.value : bills.value
 
-    const counts = {
-      Paid: 0,
-      Pending: 0,
-      Late: 0,
-    }
-
-    filtered.forEach(b => {
+    const counts = { Paid: 0, Pending: 0, Late: 0 }
+    source.forEach(b => {
       if (b.status === 'Paid') counts.Paid++
       else if (b.status === 'Pending') counts.Pending++
       else if (b.status === 'Late') counts.Late++
     })
 
     return {
-      "All BILL": filtered.length,
+      "All BILL": source.length,
       Paid: counts.Paid,
       Pending: counts.Pending,
       Late: counts.Late,
@@ -424,11 +466,17 @@ const handleBillSelect = (bill: any) => {
   searchQuery.value = bill.name
   activeTab.value = bill.status
   currentPage.value = 1
+
+  isSelectedFromDropdown.value = true
+  searchResults.value = filteredBills.value
 }
   const handleClearSearch = () => {
     searchQuery.value = ''     
     searchInput.value = ''     
     activeTab.value = 'All BILL'  
+    isSelectedFromDropdown.value = false
+    searchResults.value = []  
+    currentPage.value = 1
   }
   
 const currentPage = ref(1)
@@ -439,9 +487,10 @@ const paginatedBills = computed(() => {
   return filteredBills.value.slice(start, start + itemsPerPage)
 })
 
-const totalPages = computed(() =>
-  Math.ceil(filteredBills.value.length / itemsPerPage)
-)
+const totalPages = computed(() => {
+  const count = filteredBills.value.length
+  return count === 0 ? 0 : Math.ceil(count / itemsPerPage)
+})
 
 
 const handlePageChange = (page: number) => {
@@ -461,8 +510,12 @@ watch(searchInput, (newVal) => {
   }
 
   if (!trimmed) {
-    searchQuery.value = ''
-    activeTab.value = 'All BILL'
+    searchQuery.value = ''     
+    searchInput.value = ''     
+    activeTab.value = 'All BILL'  
+    isSelectedFromDropdown.value = false
+    searchResults.value = []  
+    currentPage.value = 1
     return
   }
 

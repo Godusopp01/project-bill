@@ -5,7 +5,7 @@
       <div class="flex items-end justify-between mt-1">
         <p class="text-xl font-bold text-[#18181B]">{{ value }} Bath</p>
         
-        <div v-if="percent" class="text-right text-xs text-green-500 font-semibold">
+        <div v-if="percent !== null && percent !== undefined" class="text-right text-xs text-green-500 font-semibold">
           +{{ percent }}% 
         </div>
       </div>

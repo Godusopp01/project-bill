@@ -1,12 +1,12 @@
 import { defineStore } from "pinia";
 import axios from 'axios';  
-import type { Bill, BillResponse ,BillUbdateRequest} from "~/types/bill";
+import type { Bill, BillResponse ,BillUpdateRequest} from "~/types/bill";
 import { unref } from "vue"
 export const useBillsStore = defineStore("Bills",{
     state: () =>({
         url:{
             bill_id:'https://apiv2.detectivedocs.xyz/bills/findOne/:id',
-            bills_findAll: "https://apiv2.detectivedocs.xyz/bills/findAll",
+            bills_findAll: "https://apiv2.detectivedocs.xyz/bills/findOne/userId/:id",
             createBill:'https://apiv2.detectivedocs.xyz/bills/create',
             bill_edit:'https://apiv2.detectivedocs.xyz/bills/update/:id',
             Bill_delete:'https://apiv2.detectivedocs.xyz/bills/delete/:id'
@@ -39,44 +39,20 @@ export const useBillsStore = defineStore("Bills",{
                 return null
             }
         },
-        async getAllBills(params?:{
-            page?: number;
-            limit?: number;
-            search?: string;
-            sortBy?: string;
-            orderBy?: string;
-            findAll?: boolean;
-            status?: string;
-        }): Promise<BillResponse | null>{
+        async getAllBills(userId:number): Promise<BillResponse | null>{
             try{
                 const token =localStorage.getItem("authToken") ||  sessionStorage.getItem("authToken");
 
-                if (!token) throw new Error("ไม่มีสิทธ์การเข้าถึง กำลังเปลี่ยนไปหน้า Login")
+                if (!token ) throw new Error("ไม่มีสิทธ์การเข้าถึง กำลังเปลี่ยนไปหน้า Login")
 
-                    const rawQuery = {
-                    page: params?.page ?? 1,
-                    limit: params?.limit ?? 5,
-                    search: params?.search,
-                    sortBy: params?.sortBy,
-                    orderBy: params?.orderBy,
-                    findAll: params?.findAll,
-                    status: params?.status,
-                    }
-
-                const query = Object.fromEntries(
-                    Object.entries(rawQuery).filter(
-                        ([, value]) => value !== undefined && value !== null && value !== ""
-                    )
-                )
-
-                const url = unref(this.url.bills_findAll)
+                const url = this.url.bills_findAll.replace(":id",String(userId))
 
 
                 const res =await axios.get<BillResponse>(url,{
                     headers:{
                         Authorization:`Bearer ${token}`
                     },
-                    params:query
+                    
                 })
 
                 if(res.status === 200){
@@ -122,33 +98,39 @@ export const useBillsStore = defineStore("Bills",{
             return null;
             }
         },
-        async BillUpdate(data:BillUbdateRequest,id:number): Promise<Bill | null>
-        
-        {
-            try{
-                const token =localStorage.getItem("authToken") ||  sessionStorage.getItem("authToken");
+        async BillUpdate(id: number, data: BillUpdateRequest): Promise<Bill | null> {
+            try {
+                const token =
+                localStorage.getItem("authToken") ||
+                sessionStorage.getItem("authToken");
 
-                if (!token) throw new Error("ไม่มีสิทธ์การเข้าถึง กำลังเปลี่ยนไปหน้า Login")
-                const res = await axios.patch<Bill>(`${this.url.bill_edit}`,data,{
-                    headers: {
-                        "Content-Type": "application/json",
-                        Authorization: `Bearer ${token}`,
-                    },
-                })
-                if(res.status === 200){
-                    const data:Bill =res.data
-                    return data
+                if (!token) throw new Error("ไม่มีสิทธิ์การเข้าถึง กำลังเปลี่ยนไปหน้า Login");
+
+               
+                const url = this.url.bill_edit.replace(":id", String(id));
+
+                const res = await axios.patch<Bill>(url, data, {
+                headers: {
+                    "Content-Type": "application/json",
+                    Authorization: `Bearer ${token}`,
+                },
+                });
+
+                if (res.status === 200) {
+                console.log("บิลอัปเดตสำเร็จ", res.data);
+                return res.data;
                 }
- 
-            }catch(error:any){
+
+                return null;
+            } catch (error: any) {
                 if (error.response?.status === 401) {
-                        navigateTo("/login");
+                console.error("ไม่มีสิทธิ์ เข้าสู่ระบบใหม่");
+                navigateTo("/login");
+                } else {
+                console.error("Error updating bill:", error);
                 }
-                
-                console.error(" Error creating bill", error);
-            return null;
+                return null;
             }
-            return null;
         },
         async Bill_Delete(id:number){
             try{

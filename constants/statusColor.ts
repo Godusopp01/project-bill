@@ -17,8 +17,8 @@ export const BG_STATUS: Record<string, string> = {
   Pend: "bg-[#E5C02F80] text-[#B6B644]",
   Late: "bg-[#A82D2D87] text-[#9C191B]",
   Draft: "bg-[#D9D9D9] text-[#6E6666]",
-  REJECT: "bg-[#F68080D1] text-[#FF0105]",
-  Checking: "bg-[#2DA84987] text-[#22C55E]"
+  REJECT: "bg-[#E3ABAB] text-[#FF00006B] ",
+  Checking: "bg-[#9AF6BC] text-[#22C55E] "
 }
 export const TextColor_STATUS: Record<string, string> = {
   REJECT: " text-[#FF0105]",

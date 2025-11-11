@@ -43,6 +43,7 @@ interface CustomerResponse {
 export const useCustomerStore = defineStore('customer', {
   state: () => ({
     customers: [] as Customer[],
+    allCustomers: [] as Customer[], 
     isLoading: false,
     currentUser: null as CreatedByUser | null,
   }),
@@ -119,43 +120,36 @@ export const useCustomerStore = defineStore('customer', {
       return null
     },
 
-    async fetchCustomersFromAPI() {
-      if (process.server) return
+async fetchCustomersFromAPI() {
+  if (process.server) return
 
-      const token = localStorage.getItem('access_token')
-      if (!token) {
-        console.warn('Cannot fetch customers: No "access_token" in localStorage.')
-        return
-      }
-      const currentUser = this.currentUser || await this.fetchCurrentUser()
-      
-      if (!currentUser) {
-        console.warn('No user found from token. Cannot fetch customers.')
-        return
-      }
+  const token = localStorage.getItem('access_token')
+  if (!token) return
 
-      this.isLoading = true
-      try {
-        const { $axios } = useNuxtApp()
-        const response = await $axios.get<CustomerResponse>('/customers', {
-          params: { limit: 9999 },
-          headers: { Authorization: `Bearer ${token}` },
-        })
+  const currentUser = this.currentUser || await this.fetchCurrentUser()
+  if (!currentUser) return
 
-        const allCustomers = response.data.data || []
-        
-        const myCustomers = allCustomers.filter(c => c.create_by === currentUser.id)
+  this.isLoading = true
+  try {
+    const { $axios } = useNuxtApp()
+    const response = await $axios.get<CustomerResponse>('/customers', {
+      params: { limit: 9999 },
+      headers: { Authorization: `Bearer ${token}` },
+    })
 
-        console.log(`Loaded ${myCustomers.length}/${allCustomers.length} customers for user ${currentUser.id}`)
+    const allCustomers = response.data.data || []
+    this.allCustomers = allCustomers 
+    this.customers = allCustomers.filter(c => c.create_by === currentUser.id) 
 
-        this.customers = myCustomers
-      } catch (err: any) {
-        console.error('Fetch customers failed:', err.response?.data || err.message)
-        this.customers = []
-      } finally {
-        this.isLoading = false
-      }
-    },
+    console.log(`Loaded ${this.customers.length}/${allCustomers.length} customers`)
+  } catch (err: any) {
+    console.error('Fetch customers failed:', err)
+    this.customers = []
+    this.allCustomers = []
+  } finally {
+    this.isLoading = false
+  }
+},
 
     async addCustomerToAPI(customer: Omit<Customer, 'id'>) {
       if (process.server) return
