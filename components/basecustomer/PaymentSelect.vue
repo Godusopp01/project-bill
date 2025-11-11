@@ -8,14 +8,14 @@
    <button
       :id="id"
       type="button" 
-      class="flex items-center justify-between w-full h-[40.8px] border p-2 pr-3 border-[#00000059]  rounded-md"
+      class="flex items-center justify-between w-full h-[40.8px] border p-2  border-[#00000059]  rounded-md"
       :class="{ 'border border-red-500': error }" 
       @click="toggleDropdown"
     >
       <div class="flex items-center gap-3 pl-3 flex-1">
         <template v-if="modelValue">
           <img :src="modelValue.iconUrl" alt="Payment Icon" class="w-7 h-7" />
-          <span class="text-black text-lg font-normal tracking-wide">
+          <span class="text-black text-lg">
             {{ modelValue.label }}
           </span>
         </template>
