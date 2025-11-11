@@ -2,7 +2,7 @@
   <div class="mt-6">
     <div class="flex justify-between items-center mb-2">
       <div class="flex justify-between w-full font-sarabun text-gray-800">
-        <span class="flex-1 text-center">Name</span>
+        <span   class="flex-1 text-center">Name</span>
         <span class="flex-1 text-center">Price</span>
         <span class="flex-1 text-center">Amount</span>
       </div>
@@ -25,24 +25,34 @@
       v-for="(item, index) in items"
       :key="index"
     >
+
       <input
-        v-model.number="item.name"
+        :value="modelName"
+        @input="emit('update:modelName', ($event.target as HTMLInputElement).value)"
         type="text"
         placeholder="Name"
         class="px-3 py-2 border border-black/30 rounded placeholder-gray-400 text-black w-1/3"
       />
-      <input
-        v-model.number="item.price"
-        type="text"
-        placeholder="Price"
-        class="px-3 py-2 border border-black/30 rounded placeholder-gray-400 text-black w-1/3"
-      />
-      <input
-        v-model.number="item.qty"
-        type="text"
-        placeholder="Amount"
-        class="px-3 py-2 border border-black/30 rounded placeholder-gray-400 text-black w-1/3"
-      />
+
+
+    <input
+      :value="modelPrice"
+      @input="emit('update:modelPrice', Number(($event.target as HTMLInputElement).value))"
+      type="number"
+      placeholder="Price"
+      :min="1"
+      class="px-3 py-2 border border-black/30 rounded placeholder-gray-400 text-black w-1/3"
+    />
+
+    <input
+      :value="modelQty"
+      @input="emit('update:modelQty', Number(($event.target as HTMLInputElement).value))"
+      type="number"
+      placeholder="Amount"
+      :min="1"
+      class="px-3 py-2 border border-black/30 rounded placeholder-gray-400 text-black w-1/3"
+    />
+
 
       <button
         @click="removeItem(index)"
@@ -86,13 +96,23 @@ interface Item {
   qty: number
   amount: number
   total: number
+ 
 }
-defineProps({
-  modelName: String,
-  modelPrice: Number,
-  modelQty: Number
-})
-defineEmits(['update:modelName', 'update:modelPrice', 'update:modelQty', 'remove'])
+
+defineProps<{
+  modelName: string
+  modelPrice: number
+  modelQty: number
+}>()
+
+const emit = defineEmits<{
+  (e: 'update:modelName', value: string): void
+  (e: 'update:modelPrice', value: number): void
+  (e: 'update:modelQty', value: number): void
+  (e: 'remove', index: number): void
+}>()
+
+
 
 const items = ref<Item[]>([{ name: '', price: 0, qty: 0, amount: 0, total: 0 }])
 
@@ -108,7 +128,7 @@ const addItem = () => {
   }
 }
 const removeItem = (index: number) => {
-  items.value.splice(index, 1)
+  emit('remove', index)
 }
 const form = ref({
     customer:''

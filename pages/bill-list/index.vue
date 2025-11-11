@@ -124,7 +124,7 @@
 
     
     <!--Test-->
-      <div class="mt-16 ">
+      <div class="mt-10 ">
         <div class="grid md:grid-cols-3 gap-4">
           <!-- Draft -->
           <BillListSection
@@ -132,7 +132,7 @@
             :items="draftList"
             :loading="loading"
             v-model:page="pageDraft"
-            :page-size="5"
+            :page-size="4"
             @open="openDraft"
           />
 
@@ -143,8 +143,9 @@
             :items="checkingList"
             :loading="loading"
             v-model:page="pageChecking"
-            :page-size="5"
+            :page-size="4"
             @open="openChecking"
+           
           />
 
           <!-- Reject -->
@@ -154,7 +155,7 @@
             :items="rejectList"
             :loading="loading"
             v-model:page="pageReject"
-            :page-size="5"
+            :page-size="4"
             @delete="confirmDelete"
           />
 
@@ -211,6 +212,7 @@ const getDataBills = async () => {
           : item.status === "ปฎิเสธ"
           ? "REJECT"
           : "Pending",
+        type_bill: item.type_bill ?? 'ใบเสร็จบิล'
     }));
     loading.value = false;
   } else {
@@ -319,7 +321,7 @@ function openDraft(item: BillUI) {
   router.push(`/bill-draft/${item.id}`);
 }
 function openChecking(item: BillUI) {
-  router.push(`/bill-list/editBill/${item.id}`);
+  router.push(`/bill-list/check-bill/${item.id}`);
 }
 
 /** Delete flow */

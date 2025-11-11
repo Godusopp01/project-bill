@@ -40,12 +40,12 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-4">
               <OverallCard
                 id="AllBills"
-                title="AllBillsCard"
+                title="ALL BILL"
                 :value="stats.total"
               />
               <OverallCard
                 id="Paid"
-                title="PaidCard"
+                title="PAID"
                 :value="stats.paid"
                 :percent="stats.totalPercent"
               />
