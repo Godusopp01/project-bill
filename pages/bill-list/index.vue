@@ -166,6 +166,7 @@
 </template>
 
 <script setup lang="ts">
+
 import { BG_STATUS, TextColor_STATUS } from "~/constants/statusColor";
 import Pagination from "~/components/common/Pagination.vue";
 import ConfirmModal from "~/components/Modal/ConfirmModal.vue";

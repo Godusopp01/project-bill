@@ -25,11 +25,11 @@
         </div>
 
         <div class="mt-6" v-for="(item, index) in items" :key="index">
-            <BaseItem
+            <!-- <BaseItem
               v-model:modelName="item.name"
               v-model:modelPrice="item.price"
               v-model:modelQty="item.qty"
-            />
+            /> -->
         </div>
         <div class="pt-3 mt-2">
             <BaseButton />
