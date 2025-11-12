@@ -69,19 +69,37 @@ function goBack() {
   router.back()
 }
 
+
 async function loadCustomerData() {
 
   if (!customerStore.currentUser) {
     await customerStore.fetchCurrentUser()
   }
   
-  if (!customerStore.customers || customerStore.customers.length === 0) {
-    await customerStore.fetchCustomersFromAPI()
+  if (!customerStore.currentUser) {
+     alert('ไม่สามารถยืนยันตัวตนได้ กรุณาเข้าสู่ระบบใหม่')
+     router.push('/login')
+     return
   }
 
   const id = Number(route.params.id)
-  customerToEdit.value =
-    customerStore.customers.find((c) => c.id === id) || null
+  if (!id) {
+    alert('ไม่พบ ID ของลูกค้า')
+    goBack()
+    return
+  }
+
+  try {
+    customerToEdit.value = await customerStore.fetchCustomerById(id)
+    if (!customerToEdit.value) {
+      alert('ไม่พบข้อมูลลูกค้า หรือคุณไม่มีสิทธิ์เข้าถึง')
+      goBack()
+    }
+  } catch (err) {
+    console.error('Error loading customer detail:', err)
+    alert('เกิดข้อผิดพลาดในการโหลดข้อมูล')
+    goBack()
+  }
 }
 
 async function handleSave(formData: any) {

@@ -19,7 +19,8 @@
       </div>
 
       <p class="font-semibold text-gray-700">{{ formatPrice(bill.sum_total) }}</p>
-    
+
+        <NuxtLink to="/customers/edit/view">
       <button
         id = "view"
         @click="viewDetail(bill)"
@@ -27,6 +28,7 @@
       >
         VIEW
       </button>
+      </NuxtLink>
     </div>
 
     <div v-if="!loading && filteredBills.length === 0" class="text-sm text-gray-400">
