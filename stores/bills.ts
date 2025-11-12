@@ -2,6 +2,7 @@ import { defineStore } from "pinia";
 import axios from "axios";
 import type { Bill, BillResponse, BillUpdateRequest } from "~/types/bill";
 import type { Customer } from "~/types/customer";
+import { getToken } from '~/utils/auth'
 
 export const useBillsStore = defineStore("Bills", {
   state: () => ({
@@ -26,9 +27,7 @@ export const useBillsStore = defineStore("Bills", {
       this.isLoading = true;
       this.error = null;
       try {
-        const token =
-          localStorage.getItem("authToken") ||
-          sessionStorage.getItem("authToken");
+        const token = getToken()
         if (!token) throw new Error("ไม่มี Token");
 
         const res = await axios.get<{ data: Bill }>(
@@ -60,16 +59,13 @@ export const useBillsStore = defineStore("Bills", {
     },
     async getAllBills(userId: number): Promise<BillResponse | null> {
       try {
-        const token =
-          localStorage.getItem("authToken") ||
-          sessionStorage.getItem("authToken");
-
+        const token =getToken()
         if (!token)
           throw new Error("ไม่มีสิทธ์การเข้าถึง กำลังเปลี่ยนไปหน้า Login");
 
         const url = this.url.bills_findAll.replace(":id", String(userId));
 
-        const res = await axios.get<BillResponse>(url, {
+        const res = await axios.get<BillResponse>(  url, {
           headers: {
             Authorization: `Bearer ${token}`,
           },
@@ -96,9 +92,7 @@ export const useBillsStore = defineStore("Bills", {
       status: string;
     }) {
       try {
-        const token =
-          localStorage.getItem("authToken") ||
-          sessionStorage.getItem("authToken");
+        const token =getToken()
 
         if (!token)
           throw new Error("ไม่มีสิทธ์การเข้าถึง กำลังเปลี่ยนไปหน้า Login");
@@ -127,9 +121,7 @@ export const useBillsStore = defineStore("Bills", {
     ): Promise<Bill | null> {
       this.isLoading = true;
       try {
-        const token =
-          localStorage.getItem("authToken") ||
-          sessionStorage.getItem("authToken");
+        const token =getToken()
         if (!token) throw new Error("ไม่มี Token");
 
         const url = this.url.bill_edit.replace(":id", String(id));
@@ -157,9 +149,7 @@ export const useBillsStore = defineStore("Bills", {
     },
     async Bill_Delete(id: number) {
       try {
-        const token =
-          localStorage.getItem("authToken") ||
-          sessionStorage.getItem("authToken");
+        const token =getToken()
 
         if (!token)
           throw new Error("ไม่มีสิทธ์การเข้าถึง กำลังเปลี่ยนไปหน้า Login");
@@ -188,9 +178,7 @@ export const useBillsStore = defineStore("Bills", {
 
     async fetchCustomerById(id: number): Promise<Customer | null> {
       try {
-        const token =
-          localStorage.getItem("authToken") ||
-          sessionStorage.getItem("authToken");
+        const token =getToken()
         if (!token) throw new Error("ไม่มี Token");
 
         const res = await axios.get(
@@ -215,9 +203,7 @@ export const useBillsStore = defineStore("Bills", {
     async fetchCustomersByUser(userId: number): Promise<Customer[] | null> {
       this.isLoading = true;
       try {
-        const token =
-          localStorage.getItem("authToken") ||
-          sessionStorage.getItem("authToken");
+        const token =getToken()
         if (!token) throw new Error("ไม่มี Token");
 
         const res = await axios.get(
@@ -245,9 +231,7 @@ export const useBillsStore = defineStore("Bills", {
     async setStatusChecking(id: number, payload?: any): Promise<boolean> {
       this.isLoading = true;
       try {
-        const token =
-          localStorage.getItem("authToken") ||
-          sessionStorage.getItem("authToken");
+        const token =getToken()
         if (!token) throw new Error("ไม่มี Token");
 
         const url = this.url.bill_edit.replace(":id", String(id));
@@ -286,9 +270,7 @@ export const useBillsStore = defineStore("Bills", {
     async setStatusRejected(id: number): Promise<boolean> {
       this.isLoading = true;
       try {
-        const token =
-          localStorage.getItem("authToken") ||
-          sessionStorage.getItem("authToken");
+        const token =getToken()
         if (!token) throw new Error("ไม่มี Token");
 
         const url = this.url.bill_edit.replace(":id", String(id));
@@ -324,9 +306,7 @@ export const useBillsStore = defineStore("Bills", {
     async setStatusPassed(id: number): Promise<boolean> {
       this.isLoading = true;
       try {
-        const token =
-          localStorage.getItem("authToken") ||
-          sessionStorage.getItem("authToken");
+        const token =getToken()
         if (!token) throw new Error("ไม่มี Token");
 
         const url = this.url.bill_edit.replace(":id", String(id));
@@ -376,6 +356,9 @@ export const useBillsStore = defineStore("Bills", {
         localStorage.removeItem("user");
         sessionStorage.removeItem("authToken");
         sessionStorage.removeItem("user");
+        
+        const tokenCookie = useCookie('token')
+        tokenCookie.value = null
         navigateTo("/login");
       }
     },
