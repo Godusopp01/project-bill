@@ -16,6 +16,10 @@
         ? 'bg-[#FF0105] text-white hover:bg-[#e0090c] md:px-6'
         : variant ==='checking' 
         ? 'bg-[#22C55E] text-white hover:bg-[#3aa562] md:px-12'
+        : variant ==='create' 
+        ? 'bg-[#519BDD] text-white hover:bg-[#4281b7] md:px-12'
+        : variant ==='saveDraft' 
+        ? 'bg-[#C8C4C4] text-[#595757] hover:bg-[#827d7d] md:px-6'
 
         : 'bg-gray-200 text-black'
     ]"
@@ -31,7 +35,7 @@
 <script setup lang="ts">
 defineProps<{
   label: string
-  variant?: 'create' | 'cancel' | 'delete' | 'edit' |'add' | 'reject' | 'checking'
+  variant?: 'create' | 'cancel' | 'delete' | 'edit' |'add' | 'reject' | 'checking' |'saveDraft'
   icon?:string
 }>()
 

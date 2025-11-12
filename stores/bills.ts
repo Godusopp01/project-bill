@@ -22,7 +22,6 @@ export const useBillsStore = defineStore("Bills", {
     currentCustomerId: 0,
   }),
   actions: {
-     
     async fetchBillById(id: number): Promise<Bill | null> {
       this.isLoading = true;
       this.error = null;
@@ -186,7 +185,7 @@ export const useBillsStore = defineStore("Bills", {
         return null;
       }
     },
-   
+
     async fetchCustomerById(id: number): Promise<Customer | null> {
       try {
         const token =
@@ -212,7 +211,7 @@ export const useBillsStore = defineStore("Bills", {
         return null;
       }
     },
-   
+
     async fetchCustomersByUser(userId: number): Promise<Customer[] | null> {
       this.isLoading = true;
       try {
@@ -242,8 +241,46 @@ export const useBillsStore = defineStore("Bills", {
         this.isLoading = false;
       }
     },
-    async setStatusChecking(id: number) {
-      return await this.updateBill(id, { status: "รอดำเนินการ" });
+
+    async setStatusChecking(id: number, payload?: any): Promise<boolean> {
+      this.isLoading = true;
+      try {
+        const token =
+          localStorage.getItem("authToken") ||
+          sessionStorage.getItem("authToken");
+        if (!token) throw new Error("ไม่มี Token");
+
+        const url = this.url.bill_edit.replace(":id", String(id));
+
+        const dataToSend = payload
+          ? { ...payload, status: "รอดำเนินการ" }
+          : { status: "รอดำเนินการ" };
+
+        const res = await axios.patch(url, dataToSend, {
+          headers: {
+            "Content-Type": "application/json",
+            Authorization: `Bearer ${token}`,
+          },
+        });
+
+        if (res.status === 200) {
+          if (this.currentBill) {
+            this.currentBill.status = "รอดำเนินการ";
+            if (payload) {
+              Object.assign(this.currentBill, payload);
+            }
+          }
+          return true;
+        }
+        return false;
+      } catch (error: any) {
+        console.error("Checking error:", error.response?.data);
+        this.handleAuthError(error);
+        this.error = "ไม่สามารถบันทึกและเปลี่ยนสถานะได้";
+        return false;
+      } finally {
+        this.isLoading = false;
+      }
     },
 
     async setStatusRejected(id: number): Promise<boolean> {
@@ -256,7 +293,6 @@ export const useBillsStore = defineStore("Bills", {
 
         const url = this.url.bill_edit.replace(":id", String(id));
 
-         
         const res = await axios.patch(
           url,
           { status: "ปฎิเสธ" },
@@ -270,7 +306,7 @@ export const useBillsStore = defineStore("Bills", {
 
         if (res.status === 200) {
           if (this.currentBill) {
-            this.currentBill.status = "ปฎิเสธ";  
+            this.currentBill.status = "ปฎิเสธ";
           }
           console.log("ปฏิเสธบิลสำเร็จ");
           return true;
@@ -280,6 +316,44 @@ export const useBillsStore = defineStore("Bills", {
         console.error("Reject error:", error.response?.data);
         this.handleAuthError(error);
         this.error = "ปฏิเสธบิลไม่สำเร็จ";
+        return false;
+      } finally {
+        this.isLoading = false;
+      }
+    },
+    async setStatusPassed(id: number): Promise<boolean> {
+      this.isLoading = true;
+      try {
+        const token =
+          localStorage.getItem("authToken") ||
+          sessionStorage.getItem("authToken");
+        if (!token) throw new Error("ไม่มี Token");
+
+        const url = this.url.bill_edit.replace(":id", String(id));
+
+        const res = await axios.patch(
+          url,
+          { status: "ผ่าน" },
+          {
+            headers: {
+              "Content-Type": "application/json",
+              Authorization: `Bearer ${token}`,
+            },
+          }
+        );
+
+        if (res.status === 200) {
+          if (this.currentBill) {
+            this.currentBill.status = "ผ่าน";
+          }
+
+          return true;
+        }
+        return false;
+      } catch (error: any) {
+        console.error("Passed error:", error.response?.data);
+        this.handleAuthError(error);
+        this.error = "บันทึกบิลไม่สำเร็จ";
         return false;
       } finally {
         this.isLoading = false;

@@ -1,6 +1,7 @@
 <template>
   <div class="min-h-screen bg-[rgb(245,233,217)] p-6">
     <FormCheckBill
+    name="Checking Bill"
       :bill="billsStore.currentBill"
       :customers="billsStore.customerList"
       :loading="billsStore.isLoading"
@@ -69,24 +70,24 @@ onMounted(async () => {
 })
 
 
-const handleChecking = async () => {
-  const success = await billsStore.setStatusChecking(billId)
-  if (success) {
-    iziToast.success({
-      title: 'สำเร็จ!',
-      message: 'เปลี่ยนเป็น "รอดำเนินการ" แล้ว',
-      position: 'topRight'
-    })
-    router.push('/bill-list')
-  } else {
-    iziToast.error({
-      title: 'ผิดพลาด',
-      message: 'ไม่สามารถเปลี่ยนสถานะได้',
-      position: 'topRight'
-    })
-    router.push('/bill-list')
-  }
-}
+// const handleChecking = async () => {
+//   const success = await billsStore.setStatusChecking(billId)
+//   if (success) {
+//     iziToast.success({
+//       title: 'สำเร็จ!',
+//       message: 'เปลี่ยนเป็น "รอดำเนินการ" แล้ว',
+//       position: 'topRight'
+//     })
+//     router.push('/bill-list')
+//   } else {
+//     iziToast.error({
+//       title: 'ผิดพลาด',
+//       message: 'ไม่สามารถเปลี่ยนสถานะได้',
+//       position: 'topRight'
+//     })
+//     router.push('/bill-list')
+//   }
+// }
 
 
 const handleReject = async () => {
@@ -115,7 +116,7 @@ const handleSave = async (payload: any) => {
   )
 
   const customerName = customer
-    ? `${customer.firstname} ${customer.lastname}`
+    ? `${customer.firstname} `
     : "ไม่ระบุ"
 
   const cleanPayload = {
@@ -148,6 +149,45 @@ const handleSave = async (payload: any) => {
       title: 'บันทึกไม่สำเร็จ',
       message: 'กรุณาลองใหม่อีกครั้ง',
       position: 'topRight'
+    })
+  }
+}
+const handleChecking = async (payload: any) => {
+  const customer = billsStore.customerList.find(c => 
+    c.id === (billsStore.currentCustomerId || payload.customer_id)
+  )
+
+  const customerName = customer ? `${customer.firstname}` : "ไม่ระบุ"
+
+  const cleanPayload = {
+    type_bill: payload.type_bill?.trim() || "ใบเสร็จ",
+    name_bill: payload.name_bill?.trim() || "บิล",
+    customer_name: customerName,
+    date: payload.date,
+    products: payload.products.map((p: any, index: number) => ({
+      id: p.id || undefined,
+      name: p.name?.trim() || "สินค้า",
+      price: Number(p.price),
+      amount: Number(p.amount)
+    })),
+    sum_amount: Number(payload.sum_amount),
+    sum_total: Number(payload.sum_total),
+    status: "รอดำเนินการ" 
+  }
+
+  const result = await billsStore.updateBill(billId, cleanPayload) 
+  
+  if (result) {
+    iziToast.success({ 
+      title: 'สำเร็จ!', 
+      message: 'บันทึกและเปลี่ยนเป็น "รอดำเนินการ"', 
+      position: 'topRight'
+    })
+    router.push('/bill-list')
+  } else {
+    iziToast.error({
+      title: 'ผิดพลาด',
+      message: 'ไม่สามารถบันทึกได้'
     })
   }
 }

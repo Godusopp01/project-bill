@@ -1,7 +1,7 @@
 <template>
   <Buttonback @click="goToBilllist" />
   <div class="w-full max-w-2xl bg-[#F4EFEF] mx-auto p-6 rounded-lg shadow-md">
-    <h1 class="text-2xl font-bold mb-2">Checking Bill</h1>
+    <h1 class="text-2xl font-bold mb-2">{{props.name}}</h1>
     <hr class="border-[#0000003B]" />
 
    
@@ -61,7 +61,7 @@
         </div>
         <div class="flex gap-2 sm:gap-4">
           <ActionButton label="Cancel" variant="cancel" @click="$emit('cancel')" />
-          <ActionButton label="Checking" variant="checking" @click="$emit('checking')" />
+          <ActionButton label="Checking" variant="checking"  @click="checking" />
         </div>
       </div>
     </div>
@@ -107,10 +107,11 @@ const props = defineProps<{
   bill: Bill | null
   customers: Customer[]
   loading?: boolean
+  name:string
 }>()
 
 const emit = defineEmits<{
-  (e: 'checking'): void
+  (e: 'checking' , payload: any): void
   (e: 'reject'): void
   (e: 'cancel'): void
   (e: 'save', payload: any): void
@@ -199,6 +200,38 @@ const saveEdit = async () => {
   }
 
   emit('save', payload)
+}
+const checking = async () => {
+  if (!isProductValid.value) {
+    iziToast.error({
+      title: 'ข้อมูลไม่ครบ',
+      message: 'กรุณากรอกชื่อสินค้า ราคา และจำนวนให้ครบทุกช่อง',
+      position: 'topRight',
+      timeout: 5000
+    })
+    return
+  }
+
+  if (form.value.products.length === 0) {
+    iziToast.warning({
+      title: 'ยังไม่มีสินค้า',
+      message: 'กรุณาเพิ่มอย่างน้อย 1 รายการสินค้า',
+      position: 'topRight'
+    })
+    return
+  }
+
+  const payload = {
+    type_bill: form.value.type_bill,
+    name_bill: form.value.name_bill,
+    customer_id: form.value.customer_id,
+    date: form.value.date,
+    products: form.value.products,
+    sum_amount: form.value.products.reduce((s, p) => s + p.amount, 0),
+    sum_total: form.value.products.reduce((s, p) => s + (p.price * p.amount), 0)
+  }
+  
+  emit('checking', payload)
 }
 
 const onCustomerChange = (value: string | number) => {

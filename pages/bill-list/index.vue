@@ -182,9 +182,16 @@ const rowHeight = 62;
 const billsStore = useBillsStore();
 const delete_Id = ref<number | null>(null);
 const router = useRouter();
-
+let iziToast: any = null
 const userId = user.value?.id;
 
+const initToast = async () => {
+  if (!iziToast) {
+    const module = await import('izitoast')
+    iziToast = module.default || module
+    await import('izitoast/dist/css/iziToast.min.css')
+  }
+}
 
 const getDataBills = async () => {
   loading.value = true;
@@ -221,6 +228,7 @@ const getDataBills = async () => {
   }
 };
 onMounted(async () => {
+  await initToast();
   await getDataBills();
 });
 
@@ -318,7 +326,7 @@ const pageChecking = ref(1);
 const pageReject = ref(1);
 
 function openDraft(item: BillUI) {
-  router.push(`/bill-draft/${item.id}`);
+  router.push(`/bill-list/draft/${item.id}`);
 }
 function openChecking(item: BillUI) {
   router.push(`/bill-list/check-bill/${item.id}`);
@@ -335,9 +343,26 @@ function confirmDelete(item: BillUI) {
 async function handleConfirmDelete() {
   if (!deleteId.value) return;
   const ok = await billsStore.Bill_Delete(deleteId.value as number);
-  if (ok) await getDataBills();
+  if (ok){
+    await getDataBills();
+        iziToast.success({
+        title: 'ลบสำเร็จ!',
+        message: 'บิลถูกลบแล้ว',
+        position: 'topRight',
+        timeout: 4000
+      })
+
+  } else{
+    iziToast.error({
+      title: 'ลบบิลไม่สำเร็จ',
+      message: 'กรุณาลองใหม่อีกครั้ง',
+      position: 'topRight'
+    })
+
+  }
   showDelete.value = false;
   deleteId.value = null;
+
 }
 </script>
 

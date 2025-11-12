@@ -11,9 +11,9 @@
         <button
           @click="addItem"
           :disabled="!canAddNextItem"
-          class="bg-blue-500 hover:bg-blue-600 text-white text-sm px-3 py-1 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
+          class="bg-[#519BDD] hover:bg-[#5490c5] text-white text-sm px-3 py-1 rounded disabled:opacity-50 disabled:cursor-not-allowed transition-all duration-200"
         >
-          เพิ่ม
+          +
         </button>
       </div>
     </div>
@@ -58,10 +58,10 @@
       />
       <button 
         @click="removeItem(index)" 
-        class="flex items-center gap-1 bg-red-500 hover:bg-red-600 text-white text-sm px-3 py-1 rounded transition-all"
+        class="flex items-center gap-1 bg-red-500 hover:bg-red-600 text-white text-sm px-2 py-1 rounded transition-all"
       >
         <TrashIcon class="w-4 h-4" />
-        ลบ
+        Delete
       </button>
     </div>
 
