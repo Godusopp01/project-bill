@@ -1,5 +1,5 @@
 <template>
-  <div class="relative w-full">
+  <div class="relative w-full ">
     <VueDatePicker
       v-model="innerValue"
       :format="format"
@@ -7,7 +7,7 @@
       :enable-time-picker="enableTime"
       :class="customClass"
       :teleport="false"
-      :inputClass="'custom-datepicker-input border border-gray-300 rounded-lg px-3 py-2 w-full text-gray-100 focus:ring-2 focus:ring-orange-400'"
+      :inputClass="'custom-datepicker-input border border-gray-300 rounded-lg px-3 py-6 w-full text-gray-100 focus:ring-2 focus:ring-orange-400'"
     />
   </div>
 </template>

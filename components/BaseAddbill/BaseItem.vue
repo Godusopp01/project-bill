@@ -2,7 +2,7 @@
   <div class="mt-6">
     <div class="flex justify-between items-center mb-2">
       <div class="flex justify-between w-full font-sarabun text-gray-800">
-        <span class="flex-1 text-center">Name</span>
+        <span   class="flex-1 text-center">Name</span>
         <span class="flex-1 text-center">Price</span>
         <span class="flex-1 text-center">Amount</span>
       </div>
@@ -25,6 +25,7 @@
       v-for="(item, index) in items"
       :key="index"
     >
+
       <input
         v-model="item.name"
         @input="updateItems"
