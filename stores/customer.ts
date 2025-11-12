@@ -97,33 +97,40 @@ export const useCustomerStore = defineStore('customer', {
       }
     },
 
-    async fetchCurrentUser() {
-   
-      if (process.server) return null
 
-      const token = localStorage.getItem('access_token')
-      if (!token) {
-        console.warn('No access token found.')
-        this.currentUser = null
-        return null
-      }
+async fetchCurrentUser() {
+  if (process.server) return null
 
-  
+  const token = localStorage.getItem('access_token')   
+              || sessionStorage.getItem('access_token')
+
+  if (!token) {
+    console.warn('No access token found.')
+    this.currentUser = null
+    return null
+  }
       this.currentUser = this.decodeToken(token)
       
       if (this.currentUser) {
-        console.log(' Current user from token:', this.currentUser)
+
+        if (localStorage.getItem('access_token')) {
+          localStorage.setItem('user', JSON.stringify(this.currentUser))
+        } else {
+          sessionStorage.setItem('user', JSON.stringify(this.currentUser))
+        }
+        console.log('Current user set from token:', this.currentUser)
         return this.currentUser
       }
 
-      console.error(' Failed to decode user from token')
+      console.error('Failed to decode user from token')
       return null
     },
 
 async fetchCustomersFromAPI() {
   if (process.server) return
 
-  const token = localStorage.getItem('access_token')
+  const token = localStorage.getItem('access_token')   
+              || sessionStorage.getItem('access_token')
   if (!token) return
 
   const currentUser = this.currentUser || await this.fetchCurrentUser()
@@ -139,8 +146,8 @@ async fetchCustomersFromAPI() {
 
     const allCustomers = response.data.data || []
     this.allCustomers = allCustomers 
-    this.customers = allCustomers.filter(c => c.create_by === currentUser.id) 
-
+  this.customers = allCustomers.filter(c => Number(c.create_by) === Number(this.currentUser!.id))
+   
     console.log(`Loaded ${this.customers.length}/${allCustomers.length} customers`)
   } catch (err: any) {
     console.error('Fetch customers failed:', err)
@@ -151,10 +158,48 @@ async fetchCustomersFromAPI() {
   }
 },
 
+
+async fetchCustomerById(customerId: number): Promise<Customer | null> {
+  if (process.server) return null
+
+  const token = localStorage.getItem('access_token')   
+              || sessionStorage.getItem('access_token')
+  if (!token) {
+    console.warn('Cannot fetch customer: No "access_token".')
+    return null
+  }
+
+
+  const existingCustomer = this.allCustomers.find(c => c.id === customerId)
+  if (existingCustomer) {
+    return existingCustomer
+  }
+
+
+  try {
+    const { $axios } = useNuxtApp()
+    const res = await $axios.get<Customer>(
+      `/customers/${customerId}`,
+      { headers: { Authorization: `Bearer ${token}` } }
+    )
+    
+  
+    if (res.data) {
+      this.allCustomers.push(res.data)
+    }
+    return res.data
+
+  } catch (err: any) {
+    console.error(`[STORE] Failed to fetch customer ${customerId}:`, err.response?.data || err.message)
+    return null
+  }
+},
+
     async addCustomerToAPI(customer: Omit<Customer, 'id'>) {
       if (process.server) return
 
-      const token = localStorage.getItem('access_token')
+      const token = localStorage.getItem('access_token')   
+              || sessionStorage.getItem('access_token')
       if (!token) {
         console.warn('Cannot add customer: No "access_token".')
         return
@@ -196,7 +241,8 @@ async fetchCustomersFromAPI() {
     async updateCustomerToAPI(customer: Customer) {
       if (process.server) return
 
-      const token = localStorage.getItem('access_token')
+     const token = localStorage.getItem('access_token')   
+              || sessionStorage.getItem('access_token')
       if (!token) {
         console.warn('Cannot update customer: No "access_token".')
         return
@@ -235,7 +281,8 @@ async fetchCustomersFromAPI() {
     async deleteCustomerFromAPI(customerId: number) {
       if (process.server) return
 
-      const token = localStorage.getItem('access_token')
+     const token = localStorage.getItem('access_token')   
+              || sessionStorage.getItem('access_token')
       if (!token) {
         console.warn('Cannot delete customer: No "access_token".')
         return

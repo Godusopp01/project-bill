@@ -74,27 +74,22 @@ const customers = computed(() => {
   return filteredCustomers.sort((a, b) => a.id - b.id)
 })
 
-
-async function loadCustomers() {
+onMounted(async () => {
   try {
-    
-    const storedUser = localStorage.getItem('user')
-    if (storedUser) {
-      const user = JSON.parse(storedUser)
-      customerStore.currentUser = user   
-    } else {
-      customerStore.currentUser = null
+    if (!customerStore.currentUser) {
+      await customerStore.fetchCurrentUser() 
     }
 
-  
-    await customerStore.fetchCustomersFromAPI()
+    if (customerStore.currentUser) {
+      await customerStore.fetchCustomersFromAPI() 
+    } else {
+      console.error('User not authenticated.')
+      alert('ไม่พบข้อมูลผู้ใช้ กรุณาเข้าสู่ระบบใหม่')
+      router.push('/login')
+    }
   } catch (err) {
-    console.error('Failed to load customers:', err)
+    console.error('Failed to load data on mount:', err)
   }
-}
-
-onMounted(async () => {
-  await loadCustomers()
 })
 
 function goBack() {
