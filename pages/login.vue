@@ -23,7 +23,7 @@
         />
 
         <div class="flex items-center justify-between text-sm">
-          <CheckboxStayLogged id="staylogin" v-model="stayLoggedIn" label="Stay logged in" />
+          <CheckboxStayLogged id="staylogin" v-model="form.stayLogin" label="Stay logged in" />
           <div>
             WANNA SIGN UP?
             <NuxtLink to="/register" id="gotoSignup" class="text-green-600 font-semibold">CLICK HERE</NuxtLink>
@@ -61,16 +61,25 @@ const { errors, isLoading, login } = useAuth()
 
 const email = ref('')
 const password = ref('')
-const stayLoggedIn = ref(false)
+
+const form = reactive({
+  stayLogin: false
+})
 
 const clearError = (field: 'email' | 'password') => {
   errors.value[field] = ''
 }
 
 const handleLogin = async () => {
+  console.log('Login data:', { 
+    email: email.value, 
+    password: '***', 
+    stayLogin: form.stayLogin  
+  })
   const success = await login({
     email: email.value,
     password: password.value,
+    stayLogin: form.stayLogin
   })
   if (success) navigateTo('/dashboard')
 }

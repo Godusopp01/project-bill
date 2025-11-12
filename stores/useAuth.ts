@@ -130,6 +130,8 @@ export function useAuth() {
     await initToast()
     if (!validateLogin(form)) return false
 
+    console.log('Login attempt:', { email: form.email, stayLogin: form.stayLogin })
+
     isLoading.value = true
     try {
       const { $axios } = useNuxtApp()
@@ -144,30 +146,39 @@ export function useAuth() {
         const userData =res.data.user
         const userId = userData?.id || userData?._id || userData?.userId
 
+        user.value = userData
+
         if (form.stayLogin) {
           localStorage.setItem('access_token', token)
           localStorage.setItem('user', JSON.stringify(userData))
           localStorage.setItem('userId', userId)
-        } else {
-          sessionStorage.setItem('access_token', token)
-          sessionStorage.setItem('user', JSON.stringify(userData))
-          sessionStorage.setItem('userId', userId)
-        }
-        
-        const tokenCookie = useCookie('token', {
+
+          const tokenCookie = useCookie('token', {
           maxAge: 60 * 60 * 24 * 7, // 7 days
           httpOnly: false,
           secure: true,
           sameSite: 'strict'
         })
         tokenCookie.value = token
-
-        user.value = res.data.user || null
-        localStorage.setItem('user', JSON.stringify(userData))
+        } else {
+          sessionStorage.setItem('access_token', token)
+          sessionStorage.setItem('user', JSON.stringify(userData))
+          sessionStorage.setItem('userId', userId)
+        
+          const tokenCookie = useCookie('token',{
+            maxAge: undefined,
+            httpOnly: false,
+            secure: true,
+            sameSite: 'strict'
+          })
+          tokenCookie.value = token
+        }
         user.value = userData
-
         iziToast.success({ title: 'Login Successful', message: 'Welcome back!', position: 'topRight' })
-    
+        
+        //user.value = res.data.user || null
+        //localStorage.setItem('user', JSON.stringify(userData))
+
         return true
       } else {
         iziToast.error({ title: 'Login Failed', message: res.data.message || 'Invalid username or password', position: 'topRight' })
@@ -182,9 +193,14 @@ export function useAuth() {
   }
 
   if (process.client) {
-    const storedUser = localStorage.getItem('user') || sessionStorage.getItem('user')
+    const storedUser = localStorage.getItem('user')
     if (storedUser) {
       user.value = JSON.parse(storedUser)
+    } else {
+      const sessionUser = sessionStorage.getItem('user')
+      if (sessionUser) {
+        user.value = JSON.parse(sessionUser)
+      } 
     }
   }
 
@@ -198,6 +214,9 @@ export function useAuth() {
     sessionStorage.removeItem('user')
     sessionStorage.removeItem('userId')
 
+    const tokenCookie = useCookie('token')
+    tokenCookie.value = null
+    
     await initToast()
     iziToast.success({
       title: 'Logged out',
