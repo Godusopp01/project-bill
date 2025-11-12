@@ -102,7 +102,7 @@ async fetchCurrentUser() {
   if (process.server) return null
 
   const token = localStorage.getItem('access_token')   
-                || sessionStorage.getItem('authToken') 
+              || sessionStorage.getItem('access_token')
 
   if (!token) {
     console.warn('No access token found.')
@@ -129,8 +129,8 @@ async fetchCurrentUser() {
 async fetchCustomersFromAPI() {
   if (process.server) return
 
-  const token = localStorage.getItem('access_token')
-                || sessionStorage.getItem('authToken')
+  const token = localStorage.getItem('access_token')   
+              || sessionStorage.getItem('access_token')
   if (!token) return
 
   const currentUser = this.currentUser || await this.fetchCurrentUser()
@@ -162,8 +162,8 @@ async fetchCustomersFromAPI() {
 async fetchCustomerById(customerId: number): Promise<Customer | null> {
   if (process.server) return null
 
-  const token = localStorage.getItem('access_token')
-                || sessionStorage.getItem('authToken')
+  const token = localStorage.getItem('access_token')   
+              || sessionStorage.getItem('access_token')
   if (!token) {
     console.warn('Cannot fetch customer: No "access_token".')
     return null
@@ -198,8 +198,8 @@ async fetchCustomerById(customerId: number): Promise<Customer | null> {
     async addCustomerToAPI(customer: Omit<Customer, 'id'>) {
       if (process.server) return
 
-      const token = localStorage.getItem('access_token')
-                || sessionStorage.getItem('authToken')
+      const token = localStorage.getItem('access_token')   
+              || sessionStorage.getItem('access_token')
       if (!token) {
         console.warn('Cannot add customer: No "access_token".')
         return
@@ -241,8 +241,8 @@ async fetchCustomerById(customerId: number): Promise<Customer | null> {
     async updateCustomerToAPI(customer: Customer) {
       if (process.server) return
 
-     const token = localStorage.getItem('access_token')
-                || sessionStorage.getItem('authToken')
+     const token = localStorage.getItem('access_token')   
+              || sessionStorage.getItem('access_token')
       if (!token) {
         console.warn('Cannot update customer: No "access_token".')
         return
@@ -281,7 +281,8 @@ async fetchCustomerById(customerId: number): Promise<Customer | null> {
     async deleteCustomerFromAPI(customerId: number) {
       if (process.server) return
 
-      const token = localStorage.getItem('access_token')
+     const token = localStorage.getItem('access_token')   
+              || sessionStorage.getItem('access_token')
       if (!token) {
         console.warn('Cannot delete customer: No "access_token".')
         return
