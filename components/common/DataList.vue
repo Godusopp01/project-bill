@@ -1,4 +1,3 @@
-<!-- components/common/DataList.vue -->
 <template>
   <div class="w-full">
     <div
@@ -75,11 +74,11 @@
       </div>
 
       <!-- Pagination -->
-      <div v-if="pagination" class="p-2">
+      <div v-if="pagination" class="p-1">
         <Pagination
           :current-page="page"
           :total-page="totalPages"
-          :max-pages-total="5"
+          :max-pages-total="4"
           @update:page="onPageChange"
         />
       </div>

@@ -13,13 +13,14 @@ export interface BillUpdateRequest {
   date?: string;            
   products?: ProductItem[]; 
   sum_amount?: number;      
-  sum_total?: number;       
-  status?: string;          
+  sum_total?: number | string;       
+  status?: string;
+  customer_id?: number;          
 }
 
 export interface Bill {
   id: number;
-  customer_id?: string;
+  customer_id?: number;
   type_bill?: string;
   name_bill?: string;
   customer_name?: string;
@@ -43,6 +44,7 @@ export interface BillResponse {
   total: number;
   page: number;
   limit: number;
+  count: number;
 }
 
 

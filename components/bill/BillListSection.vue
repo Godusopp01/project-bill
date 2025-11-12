@@ -1,4 +1,3 @@
-
 <template>
   <section class="bg-white p-2 rounded-xl">
     
@@ -22,7 +21,7 @@
         empty-text="ไม่มีรายการ"  
         :row-class="'bg-white '"
         :row-hover-class="variantRowHover"
-
+        :min-height="minheight"
         >
         
         <!-- ID -->
@@ -34,7 +33,7 @@
         <template #cell-name="{ item }">
             <div class="flex flex-col">
             <div class="font-medium  w-full text-left">{{ item.name }}</div>
-                <div v-if="item.type_bill" class="text-sm text-start text-[#0000006B] font-medium">type : {{ item.type_bill }}</div>
+                <div v-if="item.type_bill" class="text-sm text-start text-black/40 font-medium">type : {{ item.type_bill }}</div>
             </div>
           
         </template>
@@ -97,6 +96,7 @@ import type { BillUI } from '~/types/bill'
    page?: number
    pageSize?: number
    hover?:string
+   minheight?:number;
  }>(), {
    loading: false,
    page: 1,
