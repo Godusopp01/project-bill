@@ -70,24 +70,6 @@ onMounted(async () => {
 })
 
 
-const handlePassed = async () => {
-  const success = await billsStore.setStatusPassed(billId)
-  if (success) {
-    iziToast.success({
-      title: 'สำเร็จ!',
-      message: 'เปลี่ยนสถานะเป็น "ผ่านแล้ว" แล้ว',
-      position: 'topRight'
-    })
-    router.push('/bill-list')
-  } else {
-    iziToast.error({
-      title: 'ผิดพลาด',
-      message: 'ไม่สามารถเปลี่ยนสถานะได้',
-      position: 'topRight'
-    })
-    router.push('/bill-list')
-  }
-}
 
 
 const handleDelete= async () => {
