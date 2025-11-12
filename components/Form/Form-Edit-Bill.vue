@@ -100,7 +100,7 @@ watch(
     title.value = newBill.title || ''
     amount.value = newBill.amount?.toString() || ''
     description.value = newBill.description || ''
-    customer.value = newBill.customer_id || ''
+    //customer.value = newBill.customer_id || ''
     selectedDate.value = newBill.date ? new Date(newBill.date) : null
     selectedPayment.value = newBill.payment_method
       ? paymentOptions.find(p => p.label === newBill.payment_method) || null
@@ -114,7 +114,7 @@ const onEdit = () => {
     title: title.value,
     amount: amount.value,
     description: description.value,
-    customer_id: customer.value,
+    //customer_id: customer.value,
     date: selectedDate.value?.toISOString() || null,
     payment_method: selectedPayment.value?.label || '',
   })

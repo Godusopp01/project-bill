@@ -22,7 +22,7 @@ export function useAddBill() {
     ],
     sum_amount: 0,
     sum_total: 0,
-    status: 'ฉบับร่าง',
+    status: 'ผ่าน',
   })
 
   const totalAmount = computed(() => form.products.reduce((sum, p) => sum + Number(p.amount), 0))
