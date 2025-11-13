@@ -7,12 +7,12 @@
         <div class="grid grid-cols-[0.5fr_1fr] gap-5 mt-5">
             <div>
                 <label for="type" class="block text-m font-sarabun">Type</label>
-                <BaseInput v-model="form.type_bill" label="type" placeholder="input"/>
+                <BaseInput v-model="form.type_bill" id="type_bill" label="type" placeholder="input"/>
                 <p v-if="errors.type_bill" class="text-red-500 text-sm mt-1">{{ errors.type_bill }}</p>
             </div>
             <div>
                 <label for="id" class="block text-m font-sarabun">Name</label>
-                <BaseInput v-model="form.name_bill" label="id" placeholder="input here"/>
+                <BaseInput v-model="form.name_bill" id="name_bill" label="id" placeholder="input here"/>
                 <p v-if="errors.name_bill" class="text-red-500 text-sm mt-1">{{ errors.name_bill }}</p>
             </div>
         </div>
@@ -46,7 +46,11 @@
         <p v-if="errors.products" class="text-red-500 text-sm mt-1">{{ errors.products }}</p>
        
         <div class="pt-3 mt-2">
-            <BaseButton @click="handleSubmit"/>
+            <BaseButton 
+                @submit="handleSubmit"
+                @draft="handleDraft"
+                @cancel="handleCancel"
+            />
         </div>
     </div>
 </template>
@@ -79,6 +83,7 @@ const goToDashboard = () => router.push('/dashboard')
 const {
     form,
     submitForm,
+    clearForm
 } = useAddBill()
 
 const {
@@ -86,7 +91,6 @@ const {
     loadingCustomers,
     errorCustomers,
     fetchCustomers,
-    rawCustomers,
     getCustomerById
 } = useCustomer()
 
@@ -177,11 +181,17 @@ onMounted(async () => {
     }
 })
 
+const resetForm = () => {
+    clearForm()
+    selectedCustomerId.value = ''
+    clearErrors()
+}
+//status ผ่าน
 const handleSubmit = async () => {
     await initToast()
     
     try {
-        console.log('=== Before Submit ===')
+        console.log('=== Before Submit (ผ่าน) ===')
         console.log('Form data:', {
             type_bill: form.type_bill,
             name_bill: form.name_bill,
@@ -206,32 +216,64 @@ const handleSubmit = async () => {
             }
         }
         
-        console.log('All validations passed')
+        console.log('All validations passed - Status: ผ่าน')
         
-        await submitForm()
-
-        // iziToast.success({
-        //     title: 'Success',
-        //     message: 'สร้างบิลสำเร็จ!',
-        //     position: 'topRight',
-        //     timeout: 3000
-        // })
+        await submitForm('ผ่าน')
         
-        form.type_bill = ''
-        form.name_bill = ''
-        form.customer_name = ''
-        selectedCustomerId.value = ''
-        form.date = ''
-        form.products = [{ name: '', price: 0, amount: 0 }]
-        form.sum_amount = 0
-        form.sum_total = 0
-        clearErrors()
+        resetForm()
         
     } catch (error: any) {
         console.error('=== Submit Error Details ===')
-        console.error('Status:', error.response?.status)
-        console.error('Response Data:', error.response?.data)
-        
+        console.error('Status:', error?.response?.status)
+        console.error('Response Data:', error?.response?.data)
     }
+}
+
+//status ฉบับร่าง
+const handleDraft = async () => {
+    await initToast()
+    
+    try {
+        console.log('=== Before Submit (ฉบับร่าง) ===')
+        console.log('Form data:', {
+            type_bill: form.type_bill,
+            name_bill: form.name_bill,
+            customer_name: form.customer_name,
+            date: form.date,
+            products: form.products
+        })
+        
+        if (!validateForm()) {
+            console.log('Validation failed')
+            return
+        }
+     
+        if (!form.customer_name && selectedCustomerId.value) {
+            const customer = getCustomerById(selectedCustomerId.value)
+            if (customer) {
+                form.customer_name = customer.firstname || customer.name || ''
+                console.log('Fixed customer_name to:', form.customer_name)
+            } else {
+                errors.customer_name = 'ไม่พบข้อมูลลูกค้าที่เลือก'
+                return
+            }
+        }
+        
+        console.log('All validations passed - Status: ฉบับร่าง')
+      
+        await submitForm('ฉบับร่าง')
+        
+        resetForm()
+        
+    } catch (error: any) {
+        console.error('=== Draft Error Details ===')
+        console.error('Status:', error?.response?.status)
+        console.error('Response Data:', error?.response?.data)
+    }
+}
+
+const handleCancel = () => {
+    resetForm()
+    router.push('/dashboard')
 }
 </script>

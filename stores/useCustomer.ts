@@ -99,7 +99,6 @@ export function useCustomer() {
     
     const found = rawCustomers.value.find(c => {
       const customerId = c.id || c._id || c.customer_id
-      // Use loose equality to match "57" == 57
       return customerId == id || String(customerId) === String(id)
     })
     

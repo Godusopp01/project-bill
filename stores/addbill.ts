@@ -22,7 +22,7 @@ export function useAddBill() {
     ],
     sum_amount: 0,
     sum_total: 0,
-    status: 'ผ่าน',
+    status: '',
   })
 
   const totalAmount = computed(() => form.products.reduce((sum, p) => sum + Number(p.amount), 0))
@@ -35,10 +35,21 @@ export function useAddBill() {
   }
   
   const removeProduct = (index: number) => form.products.splice(index, 1)
+  const clearForm = () => {
+    form.type_bill = ''
+    form.name_bill = ''
+    form.customer_name = ''
+    form.date = ''
+    form.products = [{ name: '', price: 0, amount: 0 }]
+    form.sum_amount = 0
+    form.sum_total = 0
+    form.status = ''
+  }
 
-  const submitForm = async () => {
+  const submitForm = async (status: 'ผ่าน' | 'ฉบับร่าง' = 'ผ่าน') => {
     form.sum_amount = totalAmount.value
     form.sum_total = totalPrice.value
+    form.status = status
 
     await initToast()
     const token = localStorage.getItem('access_token') || sessionStorage.getItem('access_token')
@@ -80,7 +91,7 @@ export function useAddBill() {
       })),
       sum_amount: Number(form.sum_amount),
       sum_total: Number(form.sum_total),
-      status: form.status,
+      status: status,
       // create_by: Number(userId)
     }
     
@@ -96,9 +107,10 @@ export function useAddBill() {
       
       console.log('Response:', res.data)
       
+      const successMessage = status === 'ฉบับร่าง' ? 'บันทึกฉบับร่างสำเร็จ!' : 'สร้างบิลสำเร็จ!'
       iziToast.success({ 
         title: 'Success', 
-        message: 'สร้างบิลสำเร็จ!', 
+        message: successMessage, 
         position: 'topRight'
       })
     
@@ -130,5 +142,6 @@ export function useAddBill() {
     addProduct,
     removeProduct,
     submitForm,
+    clearForm
   }
 }
